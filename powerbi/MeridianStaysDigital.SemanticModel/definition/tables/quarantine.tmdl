@@ -1,0 +1,31 @@
+table quarantine
+	lineageTag: 3ee5c47c-e836-4b7b-9aad-7fb98c419b2f
+
+	column entity
+		dataType: string
+		lineageTag: acb3ddaf-3f74-44c1-9c98-950fa78c1ab2
+		summarizeBy: none
+		sourceColumn: entity
+
+	column business_key
+		dataType: string
+		lineageTag: 3ea98d01-d0eb-488f-88ea-2e1f8e0a023b
+		summarizeBy: none
+		sourceColumn: business_key
+
+	column _batch_no
+		dataType: int64
+		formatString: 0
+		lineageTag: b22edc37-e856-4cfe-8a2f-67b4495cd415
+		summarizeBy: none
+		sourceColumn: _batch_no
+
+	partition quarantine = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("ops", "quarantine", {"entity", "business_key", "_batch_no"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"entity", type text}, {"business_key", type text}, {"_batch_no", Int64.Type}})
+				in
+				    Typed
+

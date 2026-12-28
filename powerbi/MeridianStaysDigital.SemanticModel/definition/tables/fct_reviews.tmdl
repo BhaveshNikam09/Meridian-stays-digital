@@ -1,0 +1,67 @@
+table fct_reviews
+	lineageTag: 670d3ae1-a98d-4a54-aa43-ccea4f196c70
+
+	column review_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f0206a09-6564-47fb-933e-61afb67bc638
+		summarizeBy: none
+		sourceColumn: review_id
+
+	column user_version_key
+		dataType: string
+		isHidden
+		lineageTag: 66847655-5478-4ab1-81b5-6ac0028fdace
+		summarizeBy: none
+		sourceColumn: user_version_key
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bf972b41-cb1d-43fc-ae1b-cbb90f6f80c7
+		summarizeBy: none
+		sourceColumn: property_id
+
+	column review_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bc0f3f2d-b79b-4655-bc29-1efa400c0e2c
+		summarizeBy: none
+		sourceColumn: review_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rating
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cba97be6-d2ad-4df2-9b33-272c19bcc976
+		summarizeBy: none
+		sourceColumn: rating
+
+	column review_comment
+		dataType: string
+		lineageTag: 03b7b3e7-20e8-4481-bf87-6eccf4658a81
+		summarizeBy: none
+		sourceColumn: review_comment
+
+	column is_deleted
+		dataType: boolean
+		lineageTag: c3aa4e61-221a-45cd-9427-5a16184a8016
+		summarizeBy: none
+		sourceColumn: is_deleted
+
+	partition fct_reviews = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("gold", "fct_reviews", {"review_id", "user_version_key", "property_id", "review_date", "rating", "review_comment", "is_deleted"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"review_id", Int64.Type}, {"user_version_key", type text}, {"property_id", Int64.Type}, {"review_date", type date}, {"rating", type number}, {"review_comment", type text}, {"is_deleted", type logical}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

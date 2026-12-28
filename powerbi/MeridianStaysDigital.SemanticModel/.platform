@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MeridianStaysDigital"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9bfbc015-7bca-46ec-9531-2e3e77340e96"
+  }
+}

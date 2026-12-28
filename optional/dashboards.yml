@@ -1,3 +1,5 @@
+# Not deployed. The bundle only reads resources/*.yml.
+# To deploy the two Databricks AI/BI dashboards again, move this file back to resources/.
 resources:
   dashboards:
     business_kpis:

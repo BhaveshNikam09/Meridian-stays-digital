@@ -5,8 +5,8 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "meridian_t07_dev")
-dbutils.widgets.text("trainee", "07")
+dbutils.widgets.text("catalog", "meridian_t02_dev")
+dbutils.widgets.text("trainee", "02")
 dbutils.widgets.text("max_quarantine_pct", "10")
 dbutils.widgets.text("run_id", "manual")
 C = dbutils.widgets.get("catalog")
@@ -23,7 +23,7 @@ CHECKS = [
     ("gold_sessions_not_empty", f"SELECT count(*) FROM {C}.gold.fct_sessions", ">", 0),
     ("gold_reviews_not_empty", f"SELECT count(*) FROM {C}.gold.fct_reviews", ">", 0),
     ("duplicate_session_keys", f"SELECT count(*) - count(DISTINCT session_key) FROM {C}.gold.fct_sessions", "=", 0),
-    ("duplicate_review_keys", f"SELECT count(*) - count(DISTINCT review_id) FROM {C}.gold.fct_reviews", "=", 0),
+    ("duplicate_review_keys", f"SELECT count(*) - count(DISTINCT review_key) FROM {C}.gold.fct_reviews", "=", 0),
     ("duplicate_user_versions", f"SELECT count(*) - count(DISTINCT user_version_key) FROM {C}.gold.dim_user", "=", 0),
     ("orphan_sessions_without_user", f"SELECT count(*) FROM {C}.gold.fct_sessions f "
         f"LEFT ANTI JOIN {C}.gold.dim_user d ON d.user_version_key = f.user_version_key", "=", 0),
@@ -38,7 +38,7 @@ CHECKS = [
     ("metric_view_differs_from_fact", f"SELECT abs((SELECT MEASURE(sessions) FROM {C}.gold.mv_engagement) "
         f"- (SELECT count(*) FROM {C}.gold.fct_sessions))", "=", 0),
     ("sensitive_gold_columns_without_mask", f"SELECT count(*) FROM {C}.information_schema.column_tags t "
-        f"LEFT ANTI JOIN {C}.information_schema.column_masks m ON m.schema_name = t.schema_name "
+        f"LEFT ANTI JOIN {C}.information_schema.column_masks m ON m.table_schema = t.schema_name "
         f"AND m.table_name = t.table_name AND m.column_name = t.column_name "
         f"WHERE t.tag_name = 'sensitivity' AND t.tag_value = 'restricted' AND t.schema_name = 'gold'", "=", 0),
     ("sensitive_gold_columns_tagged", f"SELECT count(*) FROM {C}.information_schema.column_tags "

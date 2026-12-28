@@ -107,9 +107,13 @@ def sessionised_events():
 
 @dp.temporary_view(name="reviews_checked")
 def reviews_checked():
+    # review_id is not unique in the source: one id is shared by reviews of different users and bookings.
+    # review_key therefore combines the columns that identify one review. An edit keeps the same review_key and
+    # has a later updated_at, so the latest version still wins.
     return spark.sql(f"""
     WITH typed AS (
-      SELECT try_cast(review_id AS BIGINT) AS review_id, try_cast(booking_id AS BIGINT) AS booking_id,
+      SELECT sha2(concat_ws('|', review_id, booking_id, user_id, property_id, created_at), 256) AS review_key,
+        try_cast(review_id AS BIGINT) AS review_id, try_cast(booking_id AS BIGINT) AS booking_id,
         try_cast(user_id AS BIGINT) AS user_id, try_cast(property_id AS BIGINT) AS property_id,
         try_cast(rating AS DOUBLE) AS rating, nullif(trim(comment), '') AS review_comment,
         coalesce(try_cast(is_deleted AS BOOLEAN), false) AS is_deleted,
@@ -125,7 +129,7 @@ def reviews_checked():
         CASE WHEN reviewed_at IS NULL THEN 'invalid_review_time' END)) AS _reasons
       FROM typed
     )
-    SELECT *, row_number() OVER (PARTITION BY review_id, size(_reasons) = 0
+    SELECT *, row_number() OVER (PARTITION BY review_key, size(_reasons) = 0
                                  ORDER BY updated_at DESC NULLS LAST, _batch_no DESC, _ingested_at DESC) AS _dup_rank
     FROM checked
     """)
@@ -134,7 +138,7 @@ def reviews_checked():
 @dp.materialized_view(
     name=f"{S}.reviews",
     comment="Latest valid version of each review, soft-deleted ones included and flagged. "
-            "Grain: one row per review_id.",
+            "Grain: one row per review_key, because review_id repeats in the source.",
 )
 @dp.expect_all_or_drop({
     "has_review_id": "review_id IS NOT NULL",
@@ -310,7 +314,7 @@ def users_checked():
 
 QUARANTINED = {   # entity: (business key, columns left out because they are personal data)
     "clickstream": ("event_id", []),
-    "reviews": ("review_id", ["review_comment"]),
+    "reviews": ("review_key", ["review_comment"]),
     "bookings": ("booking_id", []),
     "properties": ("property_id", []),
     "users": ("user_id", ["email", "full_name"]),

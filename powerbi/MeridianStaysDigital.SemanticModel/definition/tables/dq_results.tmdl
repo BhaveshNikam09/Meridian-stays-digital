@@ -1,0 +1,56 @@
+table dq_results
+	lineageTag: e80d2e74-a6e2-4d92-8886-8a8ffc57db15
+
+	column run_id
+		dataType: string
+		lineageTag: 390d176c-3c03-46f2-9f42-e2f4605e3ac1
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column checked_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 0a35fab8-2364-4fd0-8fe9-54b39bab086b
+		summarizeBy: none
+		sourceColumn: checked_at
+
+	column check_name
+		dataType: string
+		lineageTag: a9a5f929-307f-47f3-a45c-503d661c100e
+		summarizeBy: none
+		sourceColumn: check_name
+
+	column observed_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 24a47187-f175-4f36-805f-22e31d483e53
+		summarizeBy: none
+		sourceColumn: observed_value
+
+	column rule
+		dataType: string
+		lineageTag: 83b95c56-9b1b-4857-8443-89d77337e650
+		summarizeBy: none
+		sourceColumn: rule
+
+	column passed
+		dataType: boolean
+		lineageTag: 7876a353-0fcc-4419-944a-893c40bb421d
+		summarizeBy: none
+		sourceColumn: passed
+
+	column detail
+		dataType: string
+		lineageTag: 177fc546-1519-4701-ae66-04e54b34bb44
+		summarizeBy: none
+		sourceColumn: detail
+
+	partition dq_results = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("ops", "dq_results", {"run_id", "checked_at", "check_name", "observed_value", "rule", "passed", "detail"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"run_id", type text}, {"checked_at", type datetime}, {"check_name", type text}, {"observed_value", type number}, {"rule", type text}, {"passed", type logical}, {"detail", type text}})
+				in
+				    Typed
+

@@ -1,0 +1,108 @@
+table 'Key Measures'
+	lineageTag: 1b5b6c3f-59ac-4e6f-ac4e-c3bf2ed62949
+
+	/// Distinct users with at least one session
+	measure 'Active Users' = DISTINCTCOUNT ( fct_sessions[user_id] )
+		formatString: #,0
+		lineageTag: 13b90ae3-7d65-4862-8645-dfd289105e53
+
+	/// A gap of more than 30 minutes starts a new session
+	measure Sessions = COUNTROWS ( fct_sessions )
+		formatString: #,0
+		lineageTag: 7f05fcc0-b844-42fb-9310-af5ca9ff7004
+
+	/// Total events divided by total sessions
+	measure 'Events per Session' = DIVIDE ( SUM ( fct_sessions[event_count] ), [Sessions] )
+		formatString: 0.00
+		lineageTag: 613ffc29-11e7-4854-be08-0453e97e7d97
+
+	/// Sessions with a search
+	measure 'Search Sessions' = CALCULATE ( [Sessions], fct_sessions[has_search] = TRUE () )
+		formatString: #,0
+		lineageTag: 3bcc5571-91dc-4f0d-bf8c-0d623df6eba7
+
+	/// Share of search sessions in which a property view followed
+	measure 'Search to View Rate' = DIVIDE ( CALCULATE ( [Sessions], fct_sessions[has_view_after_search] = TRUE () ), [Search Sessions] )
+		formatString: 0.0%
+		lineageTag: 9bc5c80e-536e-4c1e-8546-5d6c289d1c95
+
+	/// Share of search sessions with a view and then a booking within 24 hours
+	measure 'Search to Booking Rate' = DIVIDE ( CALCULATE ( [Sessions], fct_sessions[has_full_funnel] = TRUE () ), [Search Sessions] )
+		formatString: 0.0%
+		lineageTag: be507b8d-6b30-4b8d-bc35-915a9d4f64ff
+
+	/// Bookings credited to a session. Each counts once
+	measure 'Attributed Bookings' = SUM ( fct_sessions[attributed_booking_count] )
+		formatString: #,0
+		lineageTag: 4fce2f62-9197-4da6-a5ef-7588be74e1a2
+
+	/// All reviews, deleted ones included
+	measure Reviews = COUNTROWS ( fct_reviews )
+		formatString: #,0
+		lineageTag: 6d124df7-a123-45ee-b57a-67a591174cb3
+
+	/// Average of reviews that are not deleted
+	measure 'Average Rating' = CALCULATE ( AVERAGE ( fct_reviews[rating] ), fct_reviews[is_deleted] = FALSE () )
+		formatString: 0.00
+		lineageTag: a3ddb622-a3d3-46b0-a4ed-86304ac99674
+
+	/// Deleted reviews divided by all reviews
+	measure 'Deleted Review Share' = DIVIDE ( CALCULATE ( [Reviews], fct_reviews[is_deleted] = TRUE () ), [Reviews] )
+		formatString: 0.0%
+		lineageTag: 482ab1d8-3e1d-4605-9295-ad7fcac818b4
+
+	/// Result of the latest job run. Only the last attempt of each task counts
+	measure 'Last Run Result' =
+			VAR LastRun = MAXX ( TOPN ( 1, ALL ( job_task_runs ), job_task_runs[run_started_at], DESC ), job_task_runs[job_run_id] )
+			VAR Runs = FILTER ( ALL ( job_task_runs ), job_task_runs[job_run_id] = LastRun )
+			VAR Tasks = ADDCOLUMNS ( SUMMARIZE ( Runs, job_task_runs[task_key] ), "@Result",
+			    VAR ThisTask = job_task_runs[task_key]
+			    RETURN MAXX ( TOPN ( 1, FILTER ( Runs, job_task_runs[task_key] = ThisTask ), job_task_runs[attempt], DESC, job_task_runs[task_run_id], DESC ), job_task_runs[result_state] ) )
+			RETURN IF ( ISBLANK ( LastRun ), "No runs yet", IF ( ISEMPTY ( FILTER ( Tasks, [@Result] <> "SUCCESS" ) ), "SUCCESS", "FAILED" ) )
+		lineageTag: a32f0e18-ba69-4ff4-961a-af7d66d7b1e2
+
+	/// Quality checks that failed in the latest gate
+	measure 'Failed Checks in Latest Gate' =
+			VAR LastGate = MAXX ( ALL ( dq_results ), dq_results[checked_at] )
+			RETURN COUNTROWS ( FILTER ( ALL ( dq_results ), dq_results[checked_at] = LastGate && NOT dq_results[passed] ) ) + 0
+		formatString: 0
+		lineageTag: 2078269d-7ceb-4ad0-bb34-12428b6ccf0d
+
+	/// Total task time of the latest run, repairs included
+	measure 'Task Minutes in Last Run' =
+			VAR LastRun = MAXX ( TOPN ( 1, ALL ( job_task_runs ), job_task_runs[run_started_at], DESC ), job_task_runs[job_run_id] )
+			RETURN DIVIDE ( SUMX ( FILTER ( ALL ( job_task_runs ), job_task_runs[job_run_id] = LastRun ), job_task_runs[duration_seconds] ), 60 )
+		formatString: 0.0
+		lineageTag: 70f6f7a7-1313-435b-9bf9-1ea3b90197c7
+
+	/// Average duration of successful task runs
+	measure 'Average Task Seconds' = CALCULATE ( AVERAGE ( job_task_runs[duration_seconds] ), job_task_runs[result_state] = "SUCCESS" )
+		formatString: #,0
+		lineageTag: 4cd0cc21-b7c2-4db0-9d1e-174fd84c75fe
+
+	/// Rows written to the landing volume
+	measure 'Rows Landed' = SUM ( landing_log[rows_landed] )
+		formatString: #,0
+		lineageTag: 24f47d18-0fb6-434f-9189-50cd11da4154
+
+	/// Rows that did not reach Silver
+	measure 'Quarantined Rows' = COUNTROWS ( quarantine )
+		formatString: #,0
+		lineageTag: d101ea51-587a-43e6-b94b-594413aa35c8
+
+	/// Blank when nothing failed, so tables show failures only
+	measure 'Failed Check Count' = COUNTROWS ( FILTER ( dq_results, NOT dq_results[passed] ) )
+		formatString: 0
+		lineageTag: b343c712-1947-458e-895f-1e4a874047a1
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 1430ccd7-6b75-485f-805d-22db5b4a9ae1
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition 'Key Measures' = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})
+

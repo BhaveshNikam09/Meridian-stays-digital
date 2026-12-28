@@ -1,0 +1,58 @@
+table dim_user
+	lineageTag: 0b1fe374-faa8-4028-98e9-94deabc192a7
+
+	column user_version_key
+		dataType: string
+		isHidden
+		lineageTag: efff0a5a-437e-4956-822b-3a220318b942
+		summarizeBy: none
+		sourceColumn: user_version_key
+
+	column user_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 472b630f-7943-499c-b8ce-fe7781ee4246
+		summarizeBy: none
+		sourceColumn: user_id
+
+	column email
+		dataType: string
+		lineageTag: c0ed2044-8722-4ccd-84ad-4200d9790e32
+		summarizeBy: none
+		sourceColumn: email
+
+	column user_country
+		dataType: string
+		lineageTag: 6881d2af-8697-4b78-a1e9-e9c048354f88
+		summarizeBy: none
+		sourceColumn: user_country
+
+	column user_type
+		dataType: string
+		lineageTag: d7a6ec8e-ffe6-4e41-afd6-f4f76571773e
+		summarizeBy: none
+		sourceColumn: user_type
+
+	column version_no
+		dataType: int64
+		formatString: 0
+		lineageTag: d6babced-3fa7-4367-a906-84d76d426407
+		summarizeBy: none
+		sourceColumn: version_no
+
+	column is_current
+		dataType: boolean
+		lineageTag: 512dedb3-63f4-4eee-8728-d74a12a4b97e
+		summarizeBy: none
+		sourceColumn: is_current
+
+	partition dim_user = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("gold", "dim_user", {"user_version_key", "user_id", "email", "user_country", "user_type", "version_no", "is_current"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"user_version_key", type text}, {"user_id", Int64.Type}, {"email", type text}, {"user_country", type text}, {"user_type", type text}, {"version_no", Int64.Type}, {"is_current", type logical}})
+				in
+				    Typed
+

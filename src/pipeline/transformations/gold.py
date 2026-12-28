@@ -156,7 +156,8 @@ def fct_sessions():
     comment="Review fact. Grain: one row per review, soft-deleted ones included and flagged.",
     row_filter=COUNTRY_FILTER,
     schema=f"""
-      review_id BIGINT COMMENT 'Key of the review',
+      review_key STRING COMMENT 'Key of the review',
+      review_id BIGINT COMMENT 'Review number from the source. Not unique, use review_key',
       user_version_key STRING COMMENT 'Version of the user that was valid when the review was written',
       user_id BIGINT COMMENT 'Business key of the user',
       property_id BIGINT COMMENT 'Reviewed property',
@@ -173,7 +174,7 @@ def fct_sessions():
 )
 def fct_reviews():
     return spark.sql(f"""
-    SELECT r.review_id, u.user_version_key, r.user_id, r.property_id, r.booking_id,
+    SELECT r.review_key, r.review_id, u.user_version_key, r.user_id, r.property_id, r.booking_id,
       coalesce(u.user_country, 'Unknown') AS user_country, u.user_type,
       r.reviewed_at, CAST(r.reviewed_at AS DATE) AS review_date, r.rating,
       CASE WHEN NOT r.is_deleted THEN r.review_comment END AS review_comment, r.is_deleted

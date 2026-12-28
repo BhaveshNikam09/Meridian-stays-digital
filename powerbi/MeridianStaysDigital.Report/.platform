@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "MeridianStaysDigital"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2e84f62f-041c-44b3-ab4c-f6326431c7c9"
+  }
+}

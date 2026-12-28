@@ -1,0 +1,238 @@
+{
+  "version": "1.0",
+  "conceptualSchemaSettings": {},
+  "queries": [
+    {
+      "name": "fct_sessions",
+      "lineageTag": "4205f984-faeb-4a09-8487-6490e17f2195",
+      "navigationStepName": "Navigation",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"gold\", \"fct_sessions\", {\"session_key\", \"user_version_key\", \"property_id\", \"session_start_at\", \"session_date\", \"device\", \"referrer\", \"event_count\", \"has_search\", \"has_view_after_search\", \"has_booking\", \"has_full_funnel\", \"attributed_booking_count\", \"attributed_booking_amount\", \"user_id\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"session_key\", type text}, {\"user_version_key\", type text}, {\"property_id\", Int64.Type}, {\"session_start_at\", type datetime}, {\"session_date\", type date}, {\"device\", type text}, {\"referrer\", type text}, {\"event_count\", Int64.Type}, {\"has_search\", type logical}, {\"has_view_after_search\", type logical}, {\"has_booking\", type logical}, {\"has_full_funnel\", type logical}, {\"attributed_booking_count\", Int64.Type}, {\"attributed_booking_amount\", type number}, {\"user_id\", Int64.Type}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"gold\\\", \\\"fct_sessions\\\", {\\\"session_key\\\", \\\"user_version_key\\\", \\\"property_id\\\", \\\"session_start_at\\\", \\\"session_date\\\", \\\"device\\\", \\\"referrer\\\", \\\"event_count\\\", \\\"has_search\\\", \\\"has_view_after_search\\\", \\\"has_booking\\\", \\\"has_full_funnel\\\", \\\"attributed_booking_count\\\", \\\"attributed_booking_amount\\\", \\\"user_id\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"session_key\\\", type text}, {\\\"user_version_key\\\", type text}, {\\\"property_id\\\", Int64.Type}, {\\\"session_start_at\\\", type datetime}, {\\\"session_date\\\", type date}, {\\\"device\\\", type text}, {\\\"referrer\\\", type text}, {\\\"event_count\\\", Int64.Type}, {\\\"has_search\\\", type logical}, {\\\"has_view_after_search\\\", type logical}, {\\\"has_booking\\\", type logical}, {\\\"has_full_funnel\\\", type logical}, {\\\"attributed_booking_count\\\", Int64.Type}, {\\\"attributed_booking_amount\\\", type number}, {\\\"user_id\\\", Int64.Type}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Exception",
+      "isHidden": false
+    },
+    {
+      "name": "fct_reviews",
+      "lineageTag": "670d3ae1-a98d-4a54-aa43-ccea4f196c70",
+      "navigationStepName": "Navigation",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"gold\", \"fct_reviews\", {\"review_id\", \"user_version_key\", \"property_id\", \"review_date\", \"rating\", \"review_comment\", \"is_deleted\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"review_id\", Int64.Type}, {\"user_version_key\", type text}, {\"property_id\", Int64.Type}, {\"review_date\", type date}, {\"rating\", type number}, {\"review_comment\", type text}, {\"is_deleted\", type logical}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"gold\\\", \\\"fct_reviews\\\", {\\\"review_id\\\", \\\"user_version_key\\\", \\\"property_id\\\", \\\"review_date\\\", \\\"rating\\\", \\\"review_comment\\\", \\\"is_deleted\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"review_id\\\", Int64.Type}, {\\\"user_version_key\\\", type text}, {\\\"property_id\\\", Int64.Type}, {\\\"review_date\\\", type date}, {\\\"rating\\\", type number}, {\\\"review_comment\\\", type text}, {\\\"is_deleted\\\", type logical}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Exception",
+      "isHidden": false
+    },
+    {
+      "name": "dim_user",
+      "lineageTag": "0b1fe374-faa8-4028-98e9-94deabc192a7",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"gold\", \"dim_user\", {\"user_version_key\", \"user_id\", \"email\", \"user_country\", \"user_type\", \"version_no\", \"is_current\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"user_version_key\", type text}, {\"user_id\", Int64.Type}, {\"email\", type text}, {\"user_country\", type text}, {\"user_type\", type text}, {\"version_no\", Int64.Type}, {\"is_current\", type logical}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"gold\\\", \\\"dim_user\\\", {\\\"user_version_key\\\", \\\"user_id\\\", \\\"email\\\", \\\"user_country\\\", \\\"user_type\\\", \\\"version_no\\\", \\\"is_current\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"user_version_key\\\", type text}, {\\\"user_id\\\", Int64.Type}, {\\\"email\\\", type text}, {\\\"user_country\\\", type text}, {\\\"user_type\\\", type text}, {\\\"version_no\\\", Int64.Type}, {\\\"is_current\\\", type logical}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Unknown",
+      "isHidden": false
+    },
+    {
+      "name": "dim_property",
+      "lineageTag": "71001df7-87be-4f4c-96fc-a77a99195c24",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"gold\", \"dim_property\", {\"property_id\", \"property_title\", \"property_type\", \"base_price\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"property_id\", Int64.Type}, {\"property_title\", type text}, {\"property_type\", type text}, {\"base_price\", type number}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"gold\\\", \\\"dim_property\\\", {\\\"property_id\\\", \\\"property_title\\\", \\\"property_type\\\", \\\"base_price\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"property_id\\\", Int64.Type}, {\\\"property_title\\\", type text}, {\\\"property_type\\\", type text}, {\\\"base_price\\\", type number}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Unknown",
+      "isHidden": false
+    },
+    {
+      "name": "job_task_runs",
+      "lineageTag": "9effc82d-7969-470c-950c-500a15fa96c3",
+      "navigationStepName": "Navigation",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"ops\", \"job_task_runs\", {\"job_run_id\", \"run_started_at\", \"task_run_id\", \"task_key\", \"attempt\", \"task_started_at\", \"duration_seconds\", \"result_state\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"job_run_id\", Int64.Type}, {\"run_started_at\", type datetime}, {\"task_run_id\", Int64.Type}, {\"task_key\", type text}, {\"attempt\", Int64.Type}, {\"task_started_at\", type datetime}, {\"duration_seconds\", type number}, {\"result_state\", type text}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"ops\\\", \\\"job_task_runs\\\", {\\\"job_run_id\\\", \\\"run_started_at\\\", \\\"task_run_id\\\", \\\"task_key\\\", \\\"attempt\\\", \\\"task_started_at\\\", \\\"duration_seconds\\\", \\\"result_state\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"job_run_id\\\", Int64.Type}, {\\\"run_started_at\\\", type datetime}, {\\\"task_run_id\\\", Int64.Type}, {\\\"task_key\\\", type text}, {\\\"attempt\\\", Int64.Type}, {\\\"task_started_at\\\", type datetime}, {\\\"duration_seconds\\\", type number}, {\\\"result_state\\\", type text}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Exception",
+      "isHidden": false
+    },
+    {
+      "name": "dq_results",
+      "lineageTag": "e80d2e74-a6e2-4d92-8886-8a8ffc57db15",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"ops\", \"dq_results\", {\"run_id\", \"checked_at\", \"check_name\", \"observed_value\", \"rule\", \"passed\", \"detail\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"run_id\", type text}, {\"checked_at\", type datetime}, {\"check_name\", type text}, {\"observed_value\", type number}, {\"rule\", type text}, {\"passed\", type logical}, {\"detail\", type text}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"ops\\\", \\\"dq_results\\\", {\\\"run_id\\\", \\\"checked_at\\\", \\\"check_name\\\", \\\"observed_value\\\", \\\"rule\\\", \\\"passed\\\", \\\"detail\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"run_id\\\", type text}, {\\\"checked_at\\\", type datetime}, {\\\"check_name\\\", type text}, {\\\"observed_value\\\", type number}, {\\\"rule\\\", type text}, {\\\"passed\\\", type logical}, {\\\"detail\\\", type text}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Unknown",
+      "isHidden": false
+    },
+    {
+      "name": "landing_log",
+      "lineageTag": "00193e40-e090-4c89-b1bf-89ed3e1886fe",
+      "navigationStepName": "Navigation",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"ops\", \"landing_log\", {\"batch_no\", \"entity\", \"rows_landed\", \"bad_rows_injected\", \"landed_at\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"batch_no\", Int64.Type}, {\"entity\", type text}, {\"rows_landed\", Int64.Type}, {\"bad_rows_injected\", Int64.Type}, {\"landed_at\", type datetime}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"ops\\\", \\\"landing_log\\\", {\\\"batch_no\\\", \\\"entity\\\", \\\"rows_landed\\\", \\\"bad_rows_injected\\\", \\\"landed_at\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"batch_no\\\", Int64.Type}, {\\\"entity\\\", type text}, {\\\"rows_landed\\\", Int64.Type}, {\\\"bad_rows_injected\\\", Int64.Type}, {\\\"landed_at\\\", type datetime}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Exception",
+      "isHidden": false
+    },
+    {
+      "name": "quarantine",
+      "lineageTag": "3ee5c47c-e836-4b7b-9aad-7fb98c419b2f",
+      "text": [
+        "let",
+        "    Data = LoadTable(\"ops\", \"quarantine\", {\"entity\", \"business_key\", \"_batch_no\"}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"entity\", type text}, {\"business_key\", type text}, {\"_batch_no\", Int64.Type}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = LoadTable(\\\"ops\\\", \\\"quarantine\\\", {\\\"entity\\\", \\\"business_key\\\", \\\"_batch_no\\\"}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"entity\\\", type text}, {\\\"business_key\\\", type text}, {\\\"_batch_no\\\", Int64.Type}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Unknown",
+      "isHidden": false
+    },
+    {
+      "name": "query_log",
+      "lineageTag": "39460f5b-ceb5-4fe9-ba7f-be1b26a1e8c8",
+      "text": [
+        "let",
+        "    Data = try LoadTable(\"ops\", \"query_log\", {\"query_id\", \"query_text\", \"status\", \"started_at\", \"duration_seconds\", \"rows_produced\"}) otherwise #table({\"query_id\", \"query_text\", \"status\", \"started_at\", \"duration_seconds\", \"rows_produced\"}, {}),",
+        "    Typed = Table.TransformColumnTypes(Data, {{\"query_id\", type text}, {\"query_text\", type text}, {\"status\", type text}, {\"started_at\", type datetime}, {\"duration_seconds\", type number}, {\"rows_produced\", Int64.Type}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Data = try LoadTable(\\\"ops\\\", \\\"query_log\\\", {\\\"query_id\\\", \\\"query_text\\\", \\\"status\\\", \\\"started_at\\\", \\\"duration_seconds\\\", \\\"rows_produced\\\"}) otherwise #table({\\\"query_id\\\", \\\"query_text\\\", \\\"status\\\", \\\"started_at\\\", \\\"duration_seconds\\\", \\\"rows_produced\\\"}, {}),\\n    Typed = Table.TransformColumnTypes(Data, {{\\\"query_id\\\", type text}, {\\\"query_text\\\", type text}, {\\\"status\\\", type text}, {\\\"started_at\\\", type datetime}, {\\\"duration_seconds\\\", type number}, {\\\"rows_produced\\\", Int64.Type}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Unknown",
+      "isHidden": false
+    },
+    {
+      "name": "Date",
+      "lineageTag": "f08e7d54-52fb-4025-8b9e-98d63df6d038",
+      "text": [
+        "let",
+        "    Days = List.Dates(#date(2022, 1, 1), 1461, #duration(1, 0, 0, 0)),",
+        "    AsTable = Table.FromList(Days, Splitter.SplitByNothing(), {\"Date\"}),",
+        "    WithMonth = Table.AddColumn(AsTable, \"Month\", each Date.StartOfMonth([Date])),",
+        "    Typed = Table.TransformColumnTypes(WithMonth, {{\"Date\", type date}, {\"Month\", type date}})",
+        "in",
+        "    Typed"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"let\\n    Days = List.Dates(#date(2022, 1, 1), 1461, #duration(1, 0, 0, 0)),\\n    AsTable = Table.FromList(Days, Splitter.SplitByNothing(), {\\\"Date\\\"}),\\n    WithMonth = Table.AddColumn(AsTable, \\\"Month\\\", each Date.StartOfMonth([Date])),\\n    Typed = Table.TransformColumnTypes(WithMonth, {{\\\"Date\\\", type date}, {\\\"Month\\\", type date}})\\nin\\n    Typed\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Unknown",
+      "isHidden": false
+    },
+    {
+      "name": "Key Measures",
+      "lineageTag": "1b5b6c3f-59ac-4e6f-ac4e-c3bf2ed62949",
+      "text": [
+        "#table(type table [Placeholder = text], {})"
+      ],
+      "isDirectQuery": false,
+      "lastLoadedAsTableFormulaText": "{\"IncludesReferencedQueries\":false,\"RootFormulaText\":\"#table(type table [Placeholder = text], {})\",\"ReferencedQueriesFormulaText\":{}}",
+      "loadAsTableDisabled": false,
+      "resultType": "Unknown",
+      "isHidden": false
+    },
+    {
+      "name": "ServerHostname",
+      "lineageTag": "d266f3f9-b1c5-41f6-a555-3336dfceb126",
+      "navigationStepName": "Navigation",
+      "text": [
+        "\"dbc-ebfc0af8-4e92.cloud.databricks.com\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      ],
+      "loadAsTableDisabled": true,
+      "resultType": "Text",
+      "isHidden": false
+    },
+    {
+      "name": "HttpPath",
+      "lineageTag": "38f21ae9-7dfd-41af-a42e-0c476821230d",
+      "navigationStepName": "Navigation",
+      "text": [
+        "\"/sql/1.0/warehouses/a437ee280a9f06d7\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      ],
+      "loadAsTableDisabled": true,
+      "resultType": "Text",
+      "isHidden": false
+    },
+    {
+      "name": "CatalogName",
+      "lineageTag": "246e4474-95e5-4a6b-9a75-f026a0067f11",
+      "navigationStepName": "Navigation",
+      "text": [
+        "\"meridian_t02s_dev\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      ],
+      "loadAsTableDisabled": true,
+      "resultType": "Text",
+      "isHidden": false
+    },
+    {
+      "name": "LoadTable",
+      "lineageTag": "93299ae0-895c-4644-8780-41dc237f24ec",
+      "text": [
+        "// Finds a table by name only, so tables, materialized views and views all work.",
+        "(schemaName as text, tableName as text, columnNames as list) as table =>",
+        "let",
+        "    Source = Databricks.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),",
+        "    InCatalog = Table.SelectRows(Source, each [Name] = CatalogName){0}[Data],",
+        "    InSchema = Table.SelectRows(InCatalog, each [Name] = schemaName){0}[Data],",
+        "    Data = Table.SelectRows(InSchema, each [Name] = tableName){0}[Data]",
+        "in",
+        "    Table.SelectColumns(Data, columnNames)"
+      ],
+      "loadAsTableDisabled": true,
+      "resultType": "Function",
+      "isHidden": false
+    }
+  ],
+  "queryGroups": [],
+  "culture": "en-US",
+  "firewallEnabled": true
+}

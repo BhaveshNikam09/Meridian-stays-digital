@@ -6,7 +6,7 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "meridian_t07_dev")
+dbutils.widgets.text("catalog", "meridian_t02_dev")
 C = dbutils.widgets.get("catalog")
 
 SENSITIVE = [
@@ -33,7 +33,7 @@ display(spark.sql(f"""
 SELECT t.schema_name, t.table_name, t.column_name, t.tag_value
 FROM {C}.information_schema.column_tags t
 LEFT JOIN {C}.information_schema.column_masks m
-  ON  m.schema_name = t.schema_name AND m.table_name = t.table_name AND m.column_name = t.column_name
+  ON  m.table_schema = t.schema_name AND m.table_name = t.table_name AND m.column_name = t.column_name
 WHERE t.tag_name = 'sensitivity' AND t.tag_value = 'restricted'
   AND t.schema_name = 'gold' AND m.column_name IS NULL
 """))

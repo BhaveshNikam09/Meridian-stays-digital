@@ -1,0 +1,50 @@
+table landing_log
+	lineageTag: 00193e40-e090-4c89-b1bf-89ed3e1886fe
+
+	column batch_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 44d48603-d039-449c-b632-6fd6d3b17a87
+		summarizeBy: none
+		sourceColumn: batch_no
+
+	column entity
+		dataType: string
+		lineageTag: 4f874034-271f-49bb-b393-a08a5879f2e3
+		summarizeBy: none
+		sourceColumn: entity
+
+	column rows_landed
+		dataType: int64
+		formatString: 0
+		lineageTag: f2427296-f9ca-4f58-aa57-3662aaaaaeb0
+		summarizeBy: none
+		sourceColumn: rows_landed
+
+	column bad_rows_injected
+		dataType: int64
+		formatString: 0
+		lineageTag: b4dd8062-4e02-401f-8771-8cc2a9b74acd
+		summarizeBy: none
+		sourceColumn: bad_rows_injected
+
+	column landed_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: f44b2fc3-7d83-40e1-819b-466728370808
+		summarizeBy: none
+		sourceColumn: landed_at
+
+	partition landing_log = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("ops", "landing_log", {"batch_no", "entity", "rows_landed", "bad_rows_injected", "landed_at"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"batch_no", Int64.Type}, {"entity", type text}, {"rows_landed", Int64.Type}, {"bad_rows_injected", Int64.Type}, {"landed_at", type datetime}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

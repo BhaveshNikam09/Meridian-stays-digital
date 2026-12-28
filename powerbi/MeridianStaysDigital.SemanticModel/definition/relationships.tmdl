@@ -1,0 +1,24 @@
+relationship 0bbea0d9-dd7e-513b-914f-0d96729924bb
+	fromColumn: fct_sessions.user_version_key
+	toColumn: dim_user.user_version_key
+
+relationship 06b1f6d9-f76d-598e-a5ca-13fdfc1cc812
+	fromColumn: fct_reviews.user_version_key
+	toColumn: dim_user.user_version_key
+
+relationship 33ac7f32-df36-586c-bd0d-ce452fbea181
+	fromColumn: fct_sessions.property_id
+	toColumn: dim_property.property_id
+
+relationship 6d9868a5-927a-5206-98f3-1bc6309304d6
+	fromColumn: fct_reviews.property_id
+	toColumn: dim_property.property_id
+
+relationship e84786ec-ecc2-5cb8-98df-3a0bb6d74587
+	fromColumn: fct_sessions.session_date
+	toColumn: Date.Date
+
+relationship 272b821c-45a0-5d41-ae9a-ae94202b8c86
+	fromColumn: fct_reviews.review_date
+	toColumn: Date.Date
+

@@ -1,0 +1,51 @@
+table query_log
+	lineageTag: 39460f5b-ceb5-4fe9-ba7f-be1b26a1e8c8
+
+	column query_id
+		dataType: string
+		lineageTag: b2afb73c-2b93-4c56-9ddb-c957b35d74d2
+		summarizeBy: none
+		sourceColumn: query_id
+
+	column query_text
+		dataType: string
+		lineageTag: deb01a65-7626-430d-b9b9-2a8ce1feab93
+		summarizeBy: none
+		sourceColumn: query_text
+
+	column status
+		dataType: string
+		lineageTag: 1b7a21e0-8fd3-43e8-aed0-2c71e62907fc
+		summarizeBy: none
+		sourceColumn: status
+
+	column started_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 17a9185d-acc1-4160-8ab4-60a1408c3585
+		summarizeBy: none
+		sourceColumn: started_at
+
+	column duration_seconds
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d5446fe4-96b0-4c6f-bf2a-2519cd8e3caa
+		summarizeBy: none
+		sourceColumn: duration_seconds
+
+	column rows_produced
+		dataType: int64
+		formatString: 0
+		lineageTag: c73e94be-5300-446d-b1e6-0dbe575c431b
+		summarizeBy: none
+		sourceColumn: rows_produced
+
+	partition query_log = m
+		mode: import
+		source =
+				let
+				    Data = try LoadTable("ops", "query_log", {"query_id", "query_text", "status", "started_at", "duration_seconds", "rows_produced"}) otherwise #table({"query_id", "query_text", "status", "started_at", "duration_seconds", "rows_produced"}, {}),
+				    Typed = Table.TransformColumnTypes(Data, {{"query_id", type text}, {"query_text", type text}, {"status", type text}, {"started_at", type datetime}, {"duration_seconds", type number}, {"rows_produced", Int64.Type}})
+				in
+				    Typed
+

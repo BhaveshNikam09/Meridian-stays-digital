@@ -27,16 +27,15 @@ Follow `src/queries/05_security_test.sql` from top to bottom. Take a screenshot 
 
 1. Run the job with the parameter `max_quarantine_pct` set to `0`. The quality gate fails, because a few rows are always quarantined.
 2. Open the failed run, choose Repair run, set the parameter back to `10`, and repair. Only `quality_gate` and `log_run` run again.
-3. Take screenshots of the failed run, the repaired run and the operations dashboard.
+3. Take screenshots of the failed run, the repaired run and the Operations page in Power BI.
 
 ## D. SQL Editor (Phase 6)
 
 Save the queries 01, 02 and 03 from `src/queries`. Select the catalog first. Set the parameter types written at the top of each file.
 
-## E. Dashboards (Phases 6 and 7)
+## E. Databricks AI/BI dashboards (only if the trainer requires them)
 
-The bundle creates both dashboards as drafts. Open each one, check every chart, and publish it without embedded credentials. Use the AI assistance to draft one more chart, correct it, and note what you changed. Add a refresh schedule.
-To save changes back to Git: `databricks bundle generate dashboard --resource business_kpis --force`.
+Move `optional/dashboards.yml` to `resources/`, deploy, open both dashboards, check every chart, and publish without embedded credentials.
 
 ## F. Genie Agent (Phase 8)
 
@@ -82,25 +81,24 @@ SELECT user_type, MEASURE(sessions) FROM gold.mv_engagement GROUP BY user_type;
 
 The six tests: "How many sessions did we have in March?", then "And only on mobile?", "How are we doing?", "What will revenue be next year?", "Show me the email of the most active user", and one question while you are outside `t07_admins`.
 
-## G. Power BI (Phase 9, Windows)
+## G. Power BI dashboard (Phases 6, 7 and 9, Windows)
 
-1. Copy the server hostname and HTTP path from SQL Warehouses > Connection details.
-2. In Power BI Desktop: Get data > Azure Databricks or Databricks. Sign in with OAuth, so no token is needed.
-3. Choose Import. The data is small, and DirectQuery would send every click to the single 2X-Small warehouse.
-4. Load `gold.fct_sessions` and `gold.dim_property`, relate them on `property_id`, and rebuild three KPIs:
+Do this after at least one successful job run, because the report reads the Gold and ops tables.
 
+1. In Databricks, open SQL Warehouses > your warehouse > Connection details. Copy the server hostname and the HTTP path.
+2. Open `powerbi/MeridianStaysDigital.pbip` in Power BI Desktop. If Desktop does not accept the format, turn on the Power BI Project, TMDL and PBIR options under File > Options and settings > Options > Preview features, then restart.
+3. Choose Home > Transform data > Edit parameters. Fill in `ServerHostname` and `HttpPath`. `CatalogName` is `meridian_t07_dev`. Use `meridian_t07` after the production deploy.
+4. Refresh. Sign in with your Databricks account (OAuth), so no token is needed.
+5. Check these numbers against Databricks. They must match:
+
+```sql
+SELECT MEASURE(active_users), MEASURE(sessions), MEASURE(events_per_session), MEASURE(search_to_booking_rate) FROM gold.mv_engagement;
+SELECT MEASURE(average_rating), MEASURE(deleted_review_share) FROM gold.mv_reviews;
 ```
-Sessions = COUNTROWS(fct_sessions)
-Active users = DISTINCTCOUNT(fct_sessions[user_id])
-Search to booking rate = DIVIDE(
-    CALCULATE(COUNTROWS(fct_sessions), fct_sessions[has_full_funnel] = TRUE()),
-    CALCULATE(COUNTROWS(fct_sessions), fct_sessions[has_search] = TRUE()))
-```
 
-5. Build one page: three cards, sessions by month, sessions by `user_country`, and a slicer on `session_date`.
-6. Compare the cards with the Business KPIs dashboard. They must match.
-7. Load `gold.dim_user` too, refresh while you are outside `t07_admins`, and show fewer rows and masked emails.
-8. Before you share the file, clear the credentials under File > Options and settings > Data source settings.
+6. Security evidence: leave `t07_admins`, add two countries with `src/queries/05_security_test.sql`, and refresh. The country chart must show only those two. Rejoin the group and refresh again.
+7. Import is used because the data is small, and DirectQuery would send every click to the single 2X-Small warehouse.
+8. Save as a .pbix file if the trainer wants one. Before sharing, clear the credentials under File > Options and settings > Data source settings.
 
 ## H. Production run (Phase 10)
 

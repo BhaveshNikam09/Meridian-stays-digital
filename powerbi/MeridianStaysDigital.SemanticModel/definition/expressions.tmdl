@@ -1,0 +1,33 @@
+expression ServerHostname = "dbc-ebfc0af8-4e92.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d266f3f9-b1c5-41f6-a555-3336dfceb126
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression HttpPath = "/sql/1.0/warehouses/a437ee280a9f06d7" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 38f21ae9-7dfd-41af-a42e-0c476821230d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression CatalogName = "meridian_t02_dev" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 246e4474-95e5-4a6b-9a75-f026a0067f11
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression LoadTable =
+		// Finds a table by name only, so tables, materialized views and views all work.
+		(schemaName as text, tableName as text, columnNames as list) as table =>
+		let
+		    Source = Databricks.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+		    InCatalog = Table.SelectRows(Source, each [Name] = CatalogName){0}[Data],
+		    InSchema = Table.SelectRows(InCatalog, each [Name] = schemaName){0}[Data],
+		    Data = Table.SelectRows(InSchema, each [Name] = tableName){0}[Data]
+		in
+		    Table.SelectColumns(Data, columnNames)
+	lineageTag: 93299ae0-895c-4644-8780-41dc237f24ec
+

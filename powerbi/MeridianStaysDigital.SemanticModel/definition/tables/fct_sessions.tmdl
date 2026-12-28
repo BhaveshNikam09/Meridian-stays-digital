@@ -1,0 +1,119 @@
+table fct_sessions
+	lineageTag: 4205f984-faeb-4a09-8487-6490e17f2195
+
+	column session_key
+		dataType: string
+		isHidden
+		lineageTag: e4a77689-dc63-4431-9e33-6b800216a39e
+		summarizeBy: none
+		sourceColumn: session_key
+
+	column user_version_key
+		dataType: string
+		isHidden
+		lineageTag: 5062df08-0fe9-4984-a0b0-718e63727b2a
+		summarizeBy: none
+		sourceColumn: user_version_key
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 42221f1f-98ba-47c8-a0e3-8e739fe76795
+		summarizeBy: none
+		sourceColumn: property_id
+
+	column session_start_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 5e4fab43-4a23-4143-ba9d-74280b7192ad
+		summarizeBy: none
+		sourceColumn: session_start_at
+
+	column session_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 22a33b0d-a582-4ef4-99bf-21400cfa211f
+		summarizeBy: none
+		sourceColumn: session_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column device
+		dataType: string
+		lineageTag: 64a2e83f-ae1d-4113-b8df-fb971bd37aed
+		summarizeBy: none
+		sourceColumn: device
+
+	column referrer
+		dataType: string
+		lineageTag: 068fd3f9-ae12-4620-b6bb-19021b8fbc2f
+		summarizeBy: none
+		sourceColumn: referrer
+
+	column event_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a7e916d-a5cc-41b4-b540-375501b63393
+		summarizeBy: none
+		sourceColumn: event_count
+
+	column has_search
+		dataType: boolean
+		lineageTag: 1c1bb8cb-7118-4cd4-8726-31ebb2c49714
+		summarizeBy: none
+		sourceColumn: has_search
+
+	column has_view_after_search
+		dataType: boolean
+		lineageTag: c474386a-ed9d-483e-b4d8-914c0032e13b
+		summarizeBy: none
+		sourceColumn: has_view_after_search
+
+	column has_booking
+		dataType: boolean
+		lineageTag: e8b6c4e9-993c-4c3e-afbf-583e9aeb7624
+		summarizeBy: none
+		sourceColumn: has_booking
+
+	column has_full_funnel
+		dataType: boolean
+		lineageTag: f1cc7a15-5d98-4462-b422-daf700b51d05
+		summarizeBy: none
+		sourceColumn: has_full_funnel
+
+	column attributed_booking_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 2779e4a0-ee7d-4f5a-8bb9-5198e09b17c7
+		summarizeBy: none
+		sourceColumn: attributed_booking_count
+
+	column attributed_booking_amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 695cb30a-f07c-42aa-9ba8-39a753b46197
+		summarizeBy: none
+		sourceColumn: attributed_booking_amount
+
+	column user_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e608a07e-3ea9-4626-9177-39037269af78
+		summarizeBy: none
+		sourceColumn: user_id
+
+	partition fct_sessions = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("gold", "fct_sessions", {"session_key", "user_version_key", "property_id", "session_start_at", "session_date", "device", "referrer", "event_count", "has_search", "has_view_after_search", "has_booking", "has_full_funnel", "attributed_booking_count", "attributed_booking_amount", "user_id"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"session_key", type text}, {"user_version_key", type text}, {"property_id", Int64.Type}, {"session_start_at", type datetime}, {"session_date", type date}, {"device", type text}, {"referrer", type text}, {"event_count", Int64.Type}, {"has_search", type logical}, {"has_view_after_search", type logical}, {"has_booking", type logical}, {"has_full_funnel", type logical}, {"attributed_booking_count", Int64.Type}, {"attributed_booking_amount", type number}, {"user_id", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

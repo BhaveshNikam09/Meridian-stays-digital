@@ -105,7 +105,7 @@ There are two metric views because the two facts have different grains. One view
 
 The filter and masks are part of the pipeline's table definitions, because an ALTER on a pipeline table can be reverted by the pipeline.
 The pipeline reads only Silver, which has no filter, so Gold cannot be filtered by the identity that refreshes it. The quality gate reads Gold, so its first check confirms that the job's identity sees all rows.
-Dashboards are published without embedded credentials, so each viewer's own filter and masks apply.
+Power BI signs in as the person who refreshes it, so the imported data has that person's filter and masks.
 Bronze and Silver columns are tagged but not masked. Masks there could write masked values into Gold. They are protected by having no consumer grants.
 
 ## Design decisions
@@ -120,8 +120,9 @@ Bronze and Silver columns are tagged but not masked. Masks there could write mas
 
 1. Clickstream times are simulated. The source has 13 seconds of events, all after the last booking, so sessions and attribution cannot be shown with the original times. The landing simulator spreads the events of the 4,000 most active users over January to June 2025. For 70% of those with a booking in that period, the last click is placed 5 to 120 minutes before it. User, property, event type and order do not change, and the original time is kept in `source_timestamp`. **Conversion figures therefore show that the logic works. They are not a finding about customers.**
 2. The simulator removes the device or referrer key from about 2% of events each, and adds a new key to about 20% from batch 3.
-3. System tables were readable on 28 December 2026 but returned no rows. The operations dashboard reads the Jobs API, the Query History API, the pipeline event log and the gate results from the `ops` schema. `src/queries/04_evidence_queries.sql` ends with a query that checks the system tables again.
-4. A third group, `t07_consumers`, was added to show the Gold-only grant.
+3. System tables were readable on 28 December 2026 but returned no rows. The Operations page in Power BI reads the Jobs API, the Query History API, the pipeline event log and the gate results from the `ops` schema. `src/queries/04_evidence_queries.sql` ends with a query that checks the system tables again.
+4. The business and operations dashboards are built in Power BI (`powerbi/`). The AI/BI dashboards that the brief asks for are ready in `optional/dashboards.yml` but not deployed. Confirm this with the trainer, because the brief lists AI/BI dashboards as mandatory.
+5. A third group, `t07_consumers`, was added to show the Gold-only grant.
 
 ## Documentation used
 
