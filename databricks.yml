@@ -1,0 +1,38 @@
+# Project Meridian, Package 14: Meridian Stays Digital
+# If your trainee number is not 07, change it in two places here: bundle.name and variables.trainee.
+bundle:
+  name: meridian_t02
+
+include:
+  - resources/*.yml
+
+variables:
+  trainee:
+    description: Two-digit trainee number
+    default: "02"
+  suffix:
+    description: Added to catalog, pipeline and job names so dev and prod never collide
+    default: ""
+  warehouse_id:
+    description: The single Free Edition SQL warehouse, looked up by name
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
+
+targets:
+  # Everyday work. Schedules deploy paused. Uses catalog meridian_t07_dev.
+  # "mode: development" is not used because it would rename the schemas to dev_<user>_bronze and so on.
+  dev:
+    default: true
+    presets:
+      trigger_pause_status: PAUSED
+      pipelines_development: true
+    variables:
+      suffix: "_dev"
+
+  # Phase 10. The schedule is active. Uses catalog meridian_t07.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      suffix: ""

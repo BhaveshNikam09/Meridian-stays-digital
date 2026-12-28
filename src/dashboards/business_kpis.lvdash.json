@@ -1,0 +1,1006 @@
+{
+  "datasets": [
+    {
+      "name": "countries",
+      "displayName": "Countries",
+      "queryLines": [
+        "SELECT 'All' AS country\n",
+        "UNION ALL\n",
+        "SELECT DISTINCT user_country FROM mv_engagement\n",
+        "ORDER BY country\n"
+      ]
+    },
+    {
+      "name": "kpis",
+      "displayName": "Engagement KPIs",
+      "queryLines": [
+        "SELECT MEASURE(active_users) AS active_users, MEASURE(sessions) AS sessions,\n",
+        "  MEASURE(events_per_session) AS events_per_session, MEASURE(search_to_view_rate) AS search_to_view_rate,\n",
+        "  MEASURE(search_to_booking_rate) AS search_to_booking_rate, MEASURE(attributed_bookings) AS attributed_bookings\n",
+        "FROM mv_engagement\n",
+        "WHERE :country = 'All' OR user_country = :country\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "country",
+          "keyword": "country",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reviews",
+      "displayName": "Review KPIs",
+      "queryLines": [
+        "SELECT MEASURE(average_rating) AS average_rating, MEASURE(deleted_review_share) AS deleted_review_share\n",
+        "FROM mv_reviews\n",
+        "WHERE :country = 'All' OR user_country = :country\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "country",
+          "keyword": "country",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trend",
+      "displayName": "Monthly trend",
+      "queryLines": [
+        "SELECT session_month, MEASURE(sessions) AS sessions, MEASURE(active_users) AS active_users,\n",
+        "  MEASURE(search_to_booking_rate) AS search_to_booking_rate\n",
+        "FROM mv_engagement\n",
+        "WHERE :country = 'All' OR user_country = :country\n",
+        "GROUP BY session_month\n",
+        "ORDER BY session_month\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "country",
+          "keyword": "country",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "by_country",
+      "displayName": "Top countries",
+      "queryLines": [
+        "SELECT user_country, MEASURE(sessions) AS sessions\n",
+        "FROM mv_engagement\n",
+        "WHERE :country = 'All' OR user_country = :country\n",
+        "GROUP BY user_country\n",
+        "ORDER BY sessions DESC\n",
+        "LIMIT 15\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "country",
+          "keyword": "country",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "by_device",
+      "displayName": "Funnel by device",
+      "queryLines": [
+        "SELECT device, 'Search to view' AS step, MEASURE(search_to_view_rate) AS rate\n",
+        "FROM mv_engagement\n",
+        "WHERE :country = 'All' OR user_country = :country\n",
+        "GROUP BY device\n",
+        "UNION ALL\n",
+        "SELECT device, 'Search to booking' AS step, MEASURE(search_to_booking_rate) AS rate\n",
+        "FROM mv_engagement\n",
+        "WHERE :country = 'All' OR user_country = :country\n",
+        "GROUP BY device\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "country",
+          "keyword": "country",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "detail",
+      "displayName": "Country and device detail",
+      "queryLines": [
+        "SELECT user_country, device, user_type, MEASURE(active_users) AS active_users, MEASURE(sessions) AS sessions,\n",
+        "  MEASURE(events_per_session) AS events_per_session, MEASURE(attributed_bookings) AS attributed_bookings\n",
+        "FROM mv_engagement\n",
+        "WHERE :country = 'All' OR user_country = :country\n",
+        "GROUP BY user_country, device, user_type\n",
+        "ORDER BY sessions DESC\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "country",
+          "keyword": "country",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "All"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "business",
+      "displayName": "Business KPIs",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Meridian Stays Digital: from first click to booking\n",
+                "\n",
+                "**Session**: activity of one user with no gap longer than 30 minutes. **Active users**: distinct users with a session. **Search to view**: share of sessions with a search in which a view followed. **Search to booking**: the same, followed by a booking within 24 hours. **Average rating** leaves out deleted reviews.\n",
+                "\n",
+                "Event times are simulated, so conversion shows that the logic works. It does not describe real customers. You see only the countries you are entitled to."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "country_parameter",
+            "queries": [
+              {
+                "name": "country_list",
+                "query": {
+                  "datasetName": "countries",
+                  "fields": [
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              },
+              {
+                "name": "param_kpis",
+                "query": {
+                  "datasetName": "kpis",
+                  "parameters": [
+                    {
+                      "name": "country",
+                      "keyword": "country"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "param_reviews",
+                "query": {
+                  "datasetName": "reviews",
+                  "parameters": [
+                    {
+                      "name": "country",
+                      "keyword": "country"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "param_trend",
+                "query": {
+                  "datasetName": "trend",
+                  "parameters": [
+                    {
+                      "name": "country",
+                      "keyword": "country"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "param_by_country",
+                "query": {
+                  "datasetName": "by_country",
+                  "parameters": [
+                    {
+                      "name": "country",
+                      "keyword": "country"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "param_by_device",
+                "query": {
+                  "datasetName": "by_device",
+                  "parameters": [
+                    {
+                      "name": "country",
+                      "keyword": "country"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "param_detail",
+                "query": {
+                  "datasetName": "detail",
+                  "parameters": [
+                    {
+                      "name": "country",
+                      "keyword": "country"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "country",
+                    "displayName": "country",
+                    "queryName": "country_list"
+                  },
+                  {
+                    "parameterName": "country",
+                    "queryName": "param_kpis"
+                  },
+                  {
+                    "parameterName": "country",
+                    "queryName": "param_reviews"
+                  },
+                  {
+                    "parameterName": "country",
+                    "queryName": "param_trend"
+                  },
+                  {
+                    "parameterName": "country",
+                    "queryName": "param_by_country"
+                  },
+                  {
+                    "parameterName": "country",
+                    "queryName": "param_by_device"
+                  },
+                  {
+                    "parameterName": "country",
+                    "queryName": "param_detail"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Country (parameter, all charts)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "device_filter",
+            "queries": [
+              {
+                "name": "device_list",
+                "query": {
+                  "datasetName": "detail",
+                  "fields": [
+                    {
+                      "name": "device",
+                      "expression": "`device`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "device",
+                    "displayName": "device",
+                    "queryName": "device_list"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Device (filter, detail table)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "k_users",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "active_users",
+                      "expression": "`active_users`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "active_users",
+                  "displayName": "Active users",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Active users"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "k_sessions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "sessions",
+                      "expression": "`sessions`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sessions",
+                  "displayName": "Sessions",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Sessions"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 4,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "k_eps",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "events_per_session",
+                      "expression": "`events_per_session`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "events_per_session",
+                  "displayName": "Events per session",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Events per session"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 4,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "k_conv",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "search_to_booking_rate",
+                      "expression": "`search_to_booking_rate`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "search_to_booking_rate",
+                  "displayName": "Search to booking rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Search to booking rate"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "k_rating",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews",
+                  "fields": [
+                    {
+                      "name": "average_rating",
+                      "expression": "`average_rating`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "average_rating",
+                  "displayName": "Average rating",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average rating"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "k_deleted",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews",
+                  "fields": [
+                    {
+                      "name": "deleted_review_share",
+                      "expression": "`deleted_review_share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "deleted_review_share",
+                  "displayName": "Deleted review share",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Deleted review share"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "trend_sessions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "trend",
+                  "fields": [
+                    {
+                      "name": "session_month",
+                      "expression": "`session_month`"
+                    },
+                    {
+                      "name": "sessions",
+                      "expression": "`sessions`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "session_month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "sessions",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Sessions"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Sessions per month"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "trend_conversion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "trend",
+                  "fields": [
+                    {
+                      "name": "session_month",
+                      "expression": "`session_month`"
+                    },
+                    {
+                      "name": "search_to_booking_rate",
+                      "expression": "`search_to_booking_rate`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "session_month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "search_to_booking_rate",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Search to booking rate"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Search to booking rate per month"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 8,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "country_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "by_country",
+                  "fields": [
+                    {
+                      "name": "user_country",
+                      "expression": "`user_country`"
+                    },
+                    {
+                      "name": "sessions",
+                      "expression": "`sessions`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "user_country",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Country"
+                },
+                "y": {
+                  "fieldName": "sessions",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Sessions"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Sessions by country (top 15)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "device_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "by_device",
+                  "fields": [
+                    {
+                      "name": "device",
+                      "expression": "`device`"
+                    },
+                    {
+                      "name": "rate",
+                      "expression": "`rate`"
+                    },
+                    {
+                      "name": "step",
+                      "expression": "`step`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "device",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Device"
+                },
+                "y": {
+                  "fieldName": "rate",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Rate"
+                },
+                "color": {
+                  "fieldName": "step",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "step"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Funnel rates by device"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 13,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "detail_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "detail",
+                  "fields": [
+                    {
+                      "name": "user_country",
+                      "expression": "`user_country`"
+                    },
+                    {
+                      "name": "device",
+                      "expression": "`device`"
+                    },
+                    {
+                      "name": "user_type",
+                      "expression": "`user_type`"
+                    },
+                    {
+                      "name": "active_users",
+                      "expression": "`active_users`"
+                    },
+                    {
+                      "name": "sessions",
+                      "expression": "`sessions`"
+                    },
+                    {
+                      "name": "events_per_session",
+                      "expression": "`events_per_session`"
+                    },
+                    {
+                      "name": "attributed_bookings",
+                      "expression": "`attributed_bookings`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "user_country",
+                    "displayName": "Country"
+                  },
+                  {
+                    "fieldName": "device",
+                    "displayName": "Device"
+                  },
+                  {
+                    "fieldName": "user_type",
+                    "displayName": "User type"
+                  },
+                  {
+                    "fieldName": "active_users",
+                    "displayName": "Active users"
+                  },
+                  {
+                    "fieldName": "sessions",
+                    "displayName": "Sessions"
+                  },
+                  {
+                    "fieldName": "events_per_session",
+                    "displayName": "Events per session"
+                  },
+                  {
+                    "fieldName": "attributed_bookings",
+                    "displayName": "Attributed bookings"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Detail"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ]
+}

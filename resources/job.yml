@@ -1,0 +1,71 @@
+resources:
+  jobs:
+    meridian_job:
+      name: meridian_t${var.trainee}${var.suffix}_job
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 47 5 * * ?"
+        timezone_id: Asia/Kolkata
+        pause_status: UNPAUSED   # the dev target overrides this to PAUSED
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      parameters:
+        - name: catalog
+          default: meridian_t${var.trainee}${var.suffix}
+        - name: trainee
+          default: ${var.trainee}
+        - name: batch_no          # "auto" lands the next batch; or give a number 1 to 6
+          default: auto
+        - name: rows_per_batch
+          default: "5000"
+        - name: max_quarantine_pct   # set to 0 to break the quality gate on purpose
+          default: "10"
+      tasks:
+        - task_key: governance_setup
+          notebook_task:
+            notebook_path: ../src/governance/governance_setup.py
+        - task_key: land_batch
+          depends_on:
+            - task_key: governance_setup
+          notebook_task:
+            notebook_path: ../src/landing/land_batch.py
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: land_batch
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.meridian_pipeline.id}
+        - task_key: metric_views
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ../src/serving/metric_views.py
+        - task_key: classify_columns
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ../src/governance/classify_columns.py
+        # Uncomment after you build the visual data prep (docs/manual_steps.md, step A),
+        # and add "- task_key: visual_data_prep" to quality_gate.depends_on below.
+        # - task_key: visual_data_prep
+        #   depends_on:
+        #     - task_key: run_pipeline
+        #   notebook_task:
+        #     notebook_path: ../src/visual_data_prep/event_funnel_by_device.designer.ipynb
+        - task_key: quality_gate
+          depends_on:
+            - task_key: metric_views
+            - task_key: classify_columns
+          notebook_task:
+            notebook_path: ../src/quality/quality_gate.py
+            base_parameters:
+              run_id: "{{job.run_id}}"
+        - task_key: log_run
+          depends_on:
+            - task_key: quality_gate
+          run_if: ALL_DONE
+          notebook_task:
+            notebook_path: ../src/ops/log_run.py
+            base_parameters:
+              job_id: "{{job.id}}"
+              run_id: "{{job.run_id}}"

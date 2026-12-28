@@ -1,0 +1,21 @@
+resources:
+  pipelines:
+    meridian_pipeline:
+      name: meridian_t${var.trainee}${var.suffix}_pipeline
+      catalog: ${resources.schemas.silver.catalog_name}
+      schema: ${resources.schemas.silver.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      root_path: ../src/pipeline
+      libraries:
+        - glob:
+            include: ../src/pipeline/transformations/**
+      configuration:
+        meridian.catalog: meridian_t${var.trainee}${var.suffix}
+        meridian.volume_root: /Volumes/meridian_t${var.trainee}${var.suffix}/landing/raw_files
+      # Publishes the event log as a table so the operations dashboard can read it.
+      event_log:
+        catalog: ${resources.schemas.ops.catalog_name}
+        schema: ${resources.schemas.ops.name}
+        name: pipeline_event_log

@@ -1,0 +1,16 @@
+resources:
+  dashboards:
+    business_kpis:
+      display_name: Meridian Stays Digital - Business KPIs (${bundle.target})
+      file_path: ../src/dashboards/business_kpis.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: meridian_t${var.trainee}${var.suffix}
+      dataset_schema: gold
+      embed_credentials: false   # each viewer queries as themselves, so row filters and masks apply
+    operations:
+      display_name: Meridian Stays Digital - Operations (${bundle.target})
+      file_path: ../src/dashboards/operations.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: meridian_t${var.trainee}${var.suffix}
+      dataset_schema: ops
+      embed_credentials: false

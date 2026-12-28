@@ -1,0 +1,959 @@
+{
+  "datasets": [
+    {
+      "name": "last_run",
+      "displayName": "Last run",
+      "queryLines": [
+        "WITH attempts AS (\n",
+        "  SELECT *, row_number() OVER (PARTITION BY job_run_id, task_key ORDER BY attempt DESC, task_run_id DESC) AS rn\n",
+        "  FROM job_task_runs\n",
+        ")\n",
+        "SELECT CASE WHEN count_if(result_state NOT IN ('SUCCESS')) = 0 THEN 'SUCCESS' ELSE 'FAILED' END AS last_result,\n",
+        "  round(sum(duration_seconds) / 60, 1) AS task_minutes\n",
+        "FROM attempts\n",
+        "WHERE rn = 1 AND job_run_id = (SELECT max_by(job_run_id, run_started_at) FROM job_task_runs)\n"
+      ]
+    },
+    {
+      "name": "failed_checks",
+      "displayName": "Failed checks in the latest gate",
+      "queryLines": [
+        "SELECT count_if(NOT passed) AS failed_checks\n",
+        "FROM dq_results\n",
+        "WHERE checked_at = (SELECT max(checked_at) FROM dq_results)\n"
+      ]
+    },
+    {
+      "name": "attempts",
+      "displayName": "Task attempts",
+      "queryLines": [
+        "SELECT job_run_id, run_started_at, task_key, attempt, result_state, round(duration_seconds, 1) AS duration_seconds\n",
+        "FROM job_task_runs\n",
+        "ORDER BY run_started_at DESC, task_started_at DESC\n"
+      ]
+    },
+    {
+      "name": "tasks",
+      "displayName": "Average task duration",
+      "queryLines": [
+        "SELECT task_key, round(avg(duration_seconds), 1) AS average_seconds\n",
+        "FROM job_task_runs\n",
+        "WHERE result_state = 'SUCCESS'\n",
+        "GROUP BY task_key\n"
+      ]
+    },
+    {
+      "name": "gate",
+      "displayName": "Gate history",
+      "queryLines": [
+        "SELECT checked_at, CASE WHEN passed THEN 'Passed' ELSE 'Failed' END AS outcome, count(*) AS checks\n",
+        "FROM dq_results\n",
+        "GROUP BY ALL\n"
+      ]
+    },
+    {
+      "name": "gate_failures",
+      "displayName": "Failed checks",
+      "queryLines": [
+        "SELECT checked_at, check_name, observed_value, rule, detail\n",
+        "FROM dq_results\n",
+        "WHERE NOT passed\n",
+        "ORDER BY checked_at DESC\n"
+      ]
+    },
+    {
+      "name": "expectations",
+      "displayName": "Expectations per update",
+      "queryLines": [
+        "WITH x AS (\n",
+        "  SELECT origin.update_id AS update_id, timestamp AS logged_at,\n",
+        "    explode(from_json(details:flow_progress.data_quality.expectations,\n",
+        "      'array<struct<name:string,dataset:string,passed_records:bigint,failed_records:bigint>>')) AS e\n",
+        "  FROM pipeline_event_log\n",
+        "  WHERE event_type = 'flow_progress' AND details:flow_progress.data_quality.expectations IS NOT NULL\n",
+        ")\n",
+        "SELECT date_format(min(logged_at), 'yyyy-MM-dd HH:mm') AS update_time, e.dataset AS dataset, e.name AS expectation,\n",
+        "  sum(e.passed_records) AS passed, sum(e.failed_records) AS failed\n",
+        "FROM x\n",
+        "GROUP BY update_id, e.dataset, e.name\n",
+        "ORDER BY update_time DESC, failed DESC\n"
+      ]
+    },
+    {
+      "name": "updates",
+      "displayName": "Pipeline updates",
+      "queryLines": [
+        "SELECT origin.update_id AS update_id, min(timestamp) AS started_at,\n",
+        "  round(timestampdiff(SECOND, min(timestamp), max(timestamp)) / 60, 1) AS minutes\n",
+        "FROM pipeline_event_log\n",
+        "WHERE origin.update_id IS NOT NULL\n",
+        "GROUP BY origin.update_id\n"
+      ]
+    },
+    {
+      "name": "run_minutes",
+      "displayName": "Compute time per day",
+      "queryLines": [
+        "SELECT CAST(run_started_at AS DATE) AS run_day, task_key, round(sum(duration_seconds) / 60, 1) AS minutes\n",
+        "FROM job_task_runs\n",
+        "GROUP BY ALL\n"
+      ]
+    },
+    {
+      "name": "slow",
+      "displayName": "Slowest queries",
+      "queryLines": [
+        "SELECT query_text, status, started_at, duration_seconds, rows_produced\n",
+        "FROM query_log\n",
+        "ORDER BY duration_seconds DESC\n",
+        "LIMIT 25\n"
+      ]
+    },
+    {
+      "name": "landed",
+      "displayName": "Rows landed",
+      "queryLines": [
+        "SELECT batch_no, entity, rows_landed, bad_rows_injected, landed_at\n",
+        "FROM landing_log\n"
+      ]
+    },
+    {
+      "name": "quarantine",
+      "displayName": "Quarantine",
+      "queryLines": [
+        "SELECT entity, reason, count(*) AS rejected_rows\n",
+        "FROM (SELECT entity, explode(reasons) AS reason FROM quarantine)\n",
+        "GROUP BY ALL\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "run_health",
+      "displayName": "Run health",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "ops_intro",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Operations: is the platform healthy?\n",
+                "\n",
+                "Sources: Jobs API, Query History API, pipeline event log and quality gate results, all stored in the ops schema. The README explains why these replace the system tables."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c_last",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "last_run",
+                  "fields": [
+                    {
+                      "name": "last_result",
+                      "expression": "`last_result`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "last_result",
+                  "displayName": "Last run"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Last run"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c_failed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "failed_checks",
+                  "fields": [
+                    {
+                      "name": "failed_checks",
+                      "expression": "`failed_checks`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "failed_checks",
+                  "displayName": "Failed checks in latest gate"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Failed checks in latest gate"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c_min",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "last_run",
+                  "fields": [
+                    {
+                      "name": "task_minutes",
+                      "expression": "`task_minutes`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "task_minutes",
+                  "displayName": "Task minutes in last run"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Task minutes in last run"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "gate_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "gate",
+                  "fields": [
+                    {
+                      "name": "checked_at",
+                      "expression": "`checked_at`"
+                    },
+                    {
+                      "name": "checks",
+                      "expression": "`checks`"
+                    },
+                    {
+                      "name": "outcome",
+                      "expression": "`outcome`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "checked_at",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Gate run"
+                },
+                "y": {
+                  "fieldName": "checks",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Checks"
+                },
+                "color": {
+                  "fieldName": "outcome",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "outcome"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Quality gate results over time"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "task_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "tasks",
+                  "fields": [
+                    {
+                      "name": "task_key",
+                      "expression": "`task_key`"
+                    },
+                    {
+                      "name": "average_seconds",
+                      "expression": "`average_seconds`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "task_key",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Task"
+                },
+                "y": {
+                  "fieldName": "average_seconds",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Seconds"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Slowest tasks (average seconds)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "gate_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "gate_failures",
+                  "fields": [
+                    {
+                      "name": "checked_at",
+                      "expression": "`checked_at`"
+                    },
+                    {
+                      "name": "check_name",
+                      "expression": "`check_name`"
+                    },
+                    {
+                      "name": "observed_value",
+                      "expression": "`observed_value`"
+                    },
+                    {
+                      "name": "rule",
+                      "expression": "`rule`"
+                    },
+                    {
+                      "name": "detail",
+                      "expression": "`detail`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "checked_at",
+                    "displayName": "Checked at"
+                  },
+                  {
+                    "fieldName": "check_name",
+                    "displayName": "Check"
+                  },
+                  {
+                    "fieldName": "observed_value",
+                    "displayName": "Observed"
+                  },
+                  {
+                    "fieldName": "rule",
+                    "displayName": "Rule"
+                  },
+                  {
+                    "fieldName": "detail",
+                    "displayName": "Error"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Failed quality checks"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "attempt_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "attempts",
+                  "fields": [
+                    {
+                      "name": "run_started_at",
+                      "expression": "`run_started_at`"
+                    },
+                    {
+                      "name": "job_run_id",
+                      "expression": "`job_run_id`"
+                    },
+                    {
+                      "name": "task_key",
+                      "expression": "`task_key`"
+                    },
+                    {
+                      "name": "attempt",
+                      "expression": "`attempt`"
+                    },
+                    {
+                      "name": "result_state",
+                      "expression": "`result_state`"
+                    },
+                    {
+                      "name": "duration_seconds",
+                      "expression": "`duration_seconds`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "run_started_at",
+                    "displayName": "Run started"
+                  },
+                  {
+                    "fieldName": "job_run_id",
+                    "displayName": "Run"
+                  },
+                  {
+                    "fieldName": "task_key",
+                    "displayName": "Task"
+                  },
+                  {
+                    "fieldName": "attempt",
+                    "displayName": "Attempt"
+                  },
+                  {
+                    "fieldName": "result_state",
+                    "displayName": "Result"
+                  },
+                  {
+                    "fieldName": "duration_seconds",
+                    "displayName": "Seconds"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Task attempts, failures and repairs included"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "expectation_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "expectations",
+                  "fields": [
+                    {
+                      "name": "update_time",
+                      "expression": "`update_time`"
+                    },
+                    {
+                      "name": "dataset",
+                      "expression": "`dataset`"
+                    },
+                    {
+                      "name": "expectation",
+                      "expression": "`expectation`"
+                    },
+                    {
+                      "name": "passed",
+                      "expression": "`passed`"
+                    },
+                    {
+                      "name": "failed",
+                      "expression": "`failed`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "update_time",
+                    "displayName": "Update"
+                  },
+                  {
+                    "fieldName": "dataset",
+                    "displayName": "Dataset"
+                  },
+                  {
+                    "fieldName": "expectation",
+                    "displayName": "Expectation"
+                  },
+                  {
+                    "fieldName": "passed",
+                    "displayName": "Passed"
+                  },
+                  {
+                    "fieldName": "failed",
+                    "displayName": "Failed"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pipeline expectations per update"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "cost_usage",
+      "displayName": "Cost and usage",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "compute_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "run_minutes",
+                  "fields": [
+                    {
+                      "name": "run_day",
+                      "expression": "`run_day`"
+                    },
+                    {
+                      "name": "minutes",
+                      "expression": "`minutes`"
+                    },
+                    {
+                      "name": "task_key",
+                      "expression": "`task_key`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "run_day",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day"
+                },
+                "y": {
+                  "fieldName": "minutes",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Minutes"
+                },
+                "color": {
+                  "fieldName": "task_key",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "task_key"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Task minutes per day"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "update_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "updates",
+                  "fields": [
+                    {
+                      "name": "started_at",
+                      "expression": "`started_at`"
+                    },
+                    {
+                      "name": "minutes",
+                      "expression": "`minutes`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "started_at",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Update"
+                },
+                "y": {
+                  "fieldName": "minutes",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Minutes"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pipeline update duration (minutes)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "landed_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "landed",
+                  "fields": [
+                    {
+                      "name": "batch_no",
+                      "expression": "`batch_no`"
+                    },
+                    {
+                      "name": "rows_landed",
+                      "expression": "`rows_landed`"
+                    },
+                    {
+                      "name": "entity",
+                      "expression": "`entity`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_no",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Batch"
+                },
+                "y": {
+                  "fieldName": "rows_landed",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Rows"
+                },
+                "color": {
+                  "fieldName": "entity",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "entity"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Rows landed per batch"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "quarantine_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "quarantine",
+                  "fields": [
+                    {
+                      "name": "entity",
+                      "expression": "`entity`"
+                    },
+                    {
+                      "name": "rejected_rows",
+                      "expression": "`rejected_rows`"
+                    },
+                    {
+                      "name": "reason",
+                      "expression": "`reason`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "entity",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Entity"
+                },
+                "y": {
+                  "fieldName": "rejected_rows",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Rows"
+                },
+                "color": {
+                  "fieldName": "reason",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "reason"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Quarantined rows by reason"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "slow_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "slow",
+                  "fields": [
+                    {
+                      "name": "query_text",
+                      "expression": "`query_text`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "started_at",
+                      "expression": "`started_at`"
+                    },
+                    {
+                      "name": "duration_seconds",
+                      "expression": "`duration_seconds`"
+                    },
+                    {
+                      "name": "rows_produced",
+                      "expression": "`rows_produced`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "query_text",
+                    "displayName": "Query"
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Status"
+                  },
+                  {
+                    "fieldName": "started_at",
+                    "displayName": "Started"
+                  },
+                  {
+                    "fieldName": "duration_seconds",
+                    "displayName": "Seconds"
+                  },
+                  {
+                    "fieldName": "rows_produced",
+                    "displayName": "Rows"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Slowest warehouse queries"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ]
+}
