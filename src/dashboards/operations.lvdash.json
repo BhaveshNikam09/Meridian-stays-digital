@@ -125,6 +125,26 @@
         "FROM (SELECT entity, explode(reasons) AS reason FROM quarantine)\n",
         "GROUP BY ALL\n"
       ]
+    },
+    {
+      "name": "lineage",
+      "displayName": "Gold lineage",
+      "queryLines": [
+        "WITH latest AS (\n",
+        "  SELECT max_by(origin.update_id, timestamp) AS update_id\n",
+        "  FROM pipeline_event_log\n",
+        "  WHERE event_type = 'flow_definition'\n",
+        "),\n",
+        "flows AS (\n",
+        "  SELECT DISTINCT details:flow_definition.output_dataset AS target_table,\n",
+        "    explode(from_json(details:flow_definition.input_datasets, 'array<string>')) AS source_name\n",
+        "  FROM pipeline_event_log\n",
+        "  WHERE event_type = 'flow_definition' AND origin.update_id = (SELECT update_id FROM latest)\n",
+        ")\n",
+        "SELECT target_table, source_name\n",
+        "FROM flows\n",
+        "ORDER BY target_table, source_name\n"
+      ]
     }
   ],
   "pages": [
@@ -619,6 +639,56 @@
           "position": {
             "x": 0,
             "y": 20,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "lineage_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "lineage",
+                  "fields": [
+                    {
+                      "name": "target_table",
+                      "expression": "`target_table`"
+                    },
+                    {
+                      "name": "source_name",
+                      "expression": "`source_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "target_table",
+                    "displayName": "Table"
+                  },
+                  {
+                    "fieldName": "source_name",
+                    "displayName": "Built from"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Where Gold data comes from (latest pipeline update)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 27,
             "width": 6,
             "height": 7
           }

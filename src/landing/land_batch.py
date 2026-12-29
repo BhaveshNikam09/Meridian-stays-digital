@@ -13,7 +13,7 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "meridian_t07_dev")
+dbutils.widgets.text("catalog", "meridian_t02_dev")
 dbutils.widgets.text("batch_no", "auto")
 dbutils.widgets.text("rows_per_batch", "5000")
 C = dbutils.widgets.get("catalog")

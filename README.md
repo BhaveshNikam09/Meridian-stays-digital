@@ -6,9 +6,9 @@ One bundle deploys the project. One job runs governance setup, landing, the Bron
 
 ## Run it
 
-1. In the SQL Editor: `CREATE CATALOG IF NOT EXISTS meridian_t07_dev;`
-2. In Settings > Identity and access > Groups, create `t07_admins`, `t07_pii_readers` and `t07_consumers`. Add yourself to `t07_admins` only.
-3. Check that this returns `true`: `SELECT is_account_group_member('t07_admins');`
+1. In the SQL Editor: `CREATE CATALOG IF NOT EXISTS meridian_t02_dev;`
+2. In Settings > Identity and access > Groups, create `t02_admins`, `t02_pii_readers` and `t02_consumers`. Add yourself to `t02_admins` only.
+3. Check that this returns `true`: `SELECT is_account_group_member('t02_admins');`
 4. Deploy and run:
 
 ```
@@ -20,7 +20,7 @@ databricks bundle run meridian_job
 
 Each run lands the next batch, 1 to 6. Run it three times for the Phase 1 evidence.
 
-If your trainee number is not 07, change `bundle.name` and `variables.trainee` in `databricks.yml`.
+If your trainee number is not 02, change `bundle.name` and `variables.trainee` in `databricks.yml`.
 If your warehouse is not called "Serverless Starter Warehouse", change the `warehouse_id` lookup there too.
 
 The steps that need the user interface are in `docs/manual_steps.md`.
@@ -28,10 +28,14 @@ The steps that need the user interface are in `docs/manual_steps.md`.
 ## Data profile (28 December 2026)
 
 - clickstream: 100,000 rows. Event times run from 2025-09-04 23:26:48 to 23:27:01, which is about 13 seconds. No event key. Events are search, view, click and filter, spread evenly over desktop, mobile and tablet.
-- reviews: 99,793 rows, 2023-03-11 to 2025-07-31. Has a soft-delete flag.
-- users: 124,509 rows, registered 2022-10-01 to 2025-07-30. 62,542 business and 61,967 individual.
-- properties: 18,163 rows.
-- bookings: 72,247 rows, created 2022-12-08 to 2025-07-30.
+- reviews: 99,793 rows, 2023-03-11 to 2025-07-31. Has a soft-delete flag. `review_id` is not a key: it has only 1,000 distinct values. 476 rows have no rating or no comment.
+- users: 124,509 rows, registered 2022-10-01 to 2025-07-30. 62,542 business and 61,967 individual. `user_id` is unique. 124 rows have no email or no country.
+- properties: 18,163 rows. `property_id` is unique.
+- bookings: 72,247 rows, created 2022-12-08 to 2025-07-30. `booking_id` is unique.
+
+Keys and missing values were checked with `src/queries/00_data_profile.sql`. No table has a missing user or property reference.
+
+System tables, tested on 28 December 2026: `billing.usage`, `lakeflow.jobs`, `lakeflow.job_run_timeline`, `lakeflow.pipeline_update_timeline`, `query.history` and `access.table_lineage` were readable but returned no rows.
 
 Two facts shaped the design:
 
@@ -47,9 +51,12 @@ Two facts shaped the design:
 - Row-filter dimension: user country, stored on both facts and on `dim_user`.
 - Sensitive columns: user email and review comment. User name stays in Silver and never reaches Gold.
 
-```
-dim_user (version) ---< fct_sessions >--- dim_property
-dim_user (version) ---< fct_reviews  >--- dim_property
+```mermaid
+erDiagram
+  dim_user ||--o{ fct_sessions : user_version_key
+  dim_user ||--o{ fct_reviews : user_version_key
+  dim_property ||--o{ fct_sessions : property_id
+  dim_property ||--o{ fct_reviews : property_id
 ```
 
 ## Silver contract
@@ -63,8 +70,9 @@ Rules and actions:
 - Keep the row and record it: unknown device, missing property, check-out before check-in. The row is still useful.
 - Fail the update: a row without a source file or batch number. Lineage would be broken.
 
-Uniqueness: one row per event_id, review_id, booking_id, property_id, and user_id with version.
+Uniqueness: one row per event_id, review_key, booking_id, property_id, and user_id with version.
 `event_id` is a hash of the event's content, because the source has no key.
+`review_key` is a hash of review_id, booking_id, user_id, property_id and creation time, because review_id repeats in the source. The quality gate found this: it stopped a run in which 19.5% of the reviews were quarantined.
 History: user type is SCD Type 2. Everything else keeps the latest version.
 Reconciliation: Bronze rows = Silver rows + `ops.quarantine` rows, for every entity. The gate checks this on each run.
 
@@ -98,21 +106,25 @@ There are two metric views because the two facts have different grains. One view
 
 ## Security model
 
-- `t07_admins`: all rows. Email masked and comments redacted.
-- `t07_admins` and `t07_pii_readers`: all rows, sensitive columns clear.
-- Any other user: only the countries listed for them in `gov.country_entitlements`. Email masked and comments redacted.
-- `t07_consumers`: read access to Gold only.
+| Who | Rows | Email and review comment | Layers |
+|---|---|---|---|
+| `t02_admins` | All | Masked | All (workspace admin) |
+| `t02_admins` and `t02_pii_readers` | All | Clear | All (workspace admin) |
+| Any other user | Only the countries listed for them in `gov.country_entitlements` | Masked | Depends on grants |
+| `t02_consumers` | As above, by entitlement | Masked | Gold only |
+
+Email shows only the first letter and the domain. Review comments are fully redacted.
 
 The filter and masks are part of the pipeline's table definitions, because an ALTER on a pipeline table can be reverted by the pipeline.
 The pipeline reads only Silver, which has no filter, so Gold cannot be filtered by the identity that refreshes it. The quality gate reads Gold, so its first check confirms that the job's identity sees all rows.
-Power BI signs in as the person who refreshes it, so the imported data has that person's filter and masks.
+The AI/BI dashboards use no embedded credentials, so each viewer's own filter and masks apply. Power BI signs in as the person who refreshes it, so the imported data has that person's filter and masks.
 Bronze and Silver columns are tagged but not masked. Masks there could write masked values into Gold. They are protected by having no consumer grants.
 
 ## Design decisions
 
 - One pipeline for all layers, because Free Edition allows one active pipeline per type.
-- Two targets with separate catalogs. `dev` is `meridian_t07_dev` with paused schedules, and `prod` is `meridian_t07` with an active schedule. Two targets in one catalog would compete for the same tables.
-- The bundle owns the schemas and the volume. Only the catalog is created by hand. If the Section 5 script already created the schemas, bind each one before you deploy, for example `databricks bundle deployment bind gold meridian_t07.gold -t prod`.
+- Two targets with separate catalogs. `dev` is `meridian_t02_dev` with paused schedules, and `prod` is `meridian_t02` with an active schedule. Two targets in one catalog would compete for the same tables.
+- The bundle owns the schemas and the volume. Only the catalog is created by hand. If the Section 5 script already created the schemas, bind each one before you deploy, for example `databricks bundle deployment bind gold meridian_t02.gold -t prod`.
 - Silver and Gold are materialized views. With this data volume a recompute is cheap, and sessions need all events of a user. Bronze and the user changes are streaming tables, so they read only new files.
 - The first batch holds one month of clicks plus the older history of reviews and bookings.
 
@@ -120,9 +132,10 @@ Bronze and Silver columns are tagged but not masked. Masks there could write mas
 
 1. Clickstream times are simulated. The source has 13 seconds of events, all after the last booking, so sessions and attribution cannot be shown with the original times. The landing simulator spreads the events of the 4,000 most active users over January to June 2025. For 70% of those with a booking in that period, the last click is placed 5 to 120 minutes before it. User, property, event type and order do not change, and the original time is kept in `source_timestamp`. **Conversion figures therefore show that the logic works. They are not a finding about customers.**
 2. The simulator removes the device or referrer key from about 2% of events each, and adds a new key to about 20% from batch 3.
-3. System tables were readable on 28 December 2026 but returned no rows. The Operations page in Power BI reads the Jobs API, the Query History API, the pipeline event log and the gate results from the `ops` schema. `src/queries/04_evidence_queries.sql` ends with a query that checks the system tables again.
-4. The business and operations dashboards are built in Power BI (`powerbi/`). The AI/BI dashboards that the brief asks for are ready in `optional/dashboards.yml` but not deployed. Confirm this with the trainer, because the brief lists AI/BI dashboards as mandatory.
-5. A third group, `t07_consumers`, was added to show the Gold-only grant.
+3. System tables were readable on 28 December 2026 but returned no rows. The operations dashboard reads the Jobs API, the Query History API, the pipeline event log and the gate results from the `ops` schema. `src/queries/04_evidence_queries.sql` ends with a query that checks the system tables again.
+4. The Power BI report has a second page with operations data, in addition to the page that the brief asks for.
+5. The documentation lists `SCHEMA_NAME` in `information_schema.column_masks`, but this workspace has `table_schema`. The code uses `table_schema`.
+6. A third group, `t02_consumers`, was added to show the Gold-only grant.
 
 ## Documentation used
 

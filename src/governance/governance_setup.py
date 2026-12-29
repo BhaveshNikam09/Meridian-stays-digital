@@ -5,8 +5,8 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "meridian_t07_dev")
-dbutils.widgets.text("trainee", "07")
+dbutils.widgets.text("catalog", "meridian_t02_dev")
+dbutils.widgets.text("trainee", "02")
 C = dbutils.widgets.get("catalog")
 NN = dbutils.widgets.get("trainee")
 ADMINS, PII, CONSUMERS = f"t{NN}_admins", f"t{NN}_pii_readers", f"t{NN}_consumers"

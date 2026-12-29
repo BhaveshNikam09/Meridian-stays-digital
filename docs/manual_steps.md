@@ -6,18 +6,25 @@ Do these after three successful job runs. Save every screenshot in `docs/evidenc
 
 Question: event funnel by device, from nested metadata.
 
-1. In the project's Git folder, create `src/visual_data_prep` and a new visual data prep in it named `event_funnel_by_device`.
-2. Add a parameter `target_catalog` with the value `meridian_t07_dev`.
+1. Push your latest work, then pull it in the Databricks Git folder. In that Git folder, create `src/visual_data_prep` and a new visual data prep in it named `event_funnel_by_device`.
+2. Open Parameters and add `catalog` with the value `meridian_t02_dev`. The name must be exactly `catalog`, because the job passes a parameter with that name.
 3. Build these operators:
-   - Source: `silver.clickstream_events` in the target catalog.
-   - Filter: `device <> 'unknown'`.
-   - Transform: add `funnel_step` with `CASE event_type WHEN 'search' THEN '1 search' WHEN 'filter' THEN '2 filter' WHEN 'view' THEN '3 view' ELSE '4 click' END`.
+   - Source: use a parameter expression for the table: `:catalog || '.silver.clickstream_events'`
+   - Filter: `device <> 'unknown'`
+   - Transform: add `funnel_step` with `CASE event_type WHEN 'search' THEN '1 search' WHEN 'filter' THEN '2 filter' WHEN 'view' THEN '3 view' ELSE '4 click' END`
    - Aggregate: group by `device` and `funnel_step`. Count rows as `events` and distinct `user_id` as `users`.
-   - Sort: `device`, then `funnel_step`.
-   - Output: `gold.vdp_event_funnel_by_device` in the target catalog.
-4. Run it. Check that `SELECT sum(events)` on the output equals `SELECT count(*) FROM silver.clickstream_events WHERE device <> 'unknown'`.
-5. Open the generated code and take a screenshot.
-6. In `resources/job.yml`, uncomment the `visual_data_prep` task and add it to `quality_gate.depends_on`. Commit and deploy.
+   - Sort: `device`, then `funnel_step`
+   - Output: catalog `:catalog`, schema `gold`, table `vdp_event_funnel_by_device`, write mode overwrite
+4. Run it. Both numbers must match:
+
+```sql
+SELECT (SELECT sum(events) FROM meridian_t02_dev.gold.vdp_event_funnel_by_device) AS prep_events,
+       (SELECT count(*) FROM meridian_t02_dev.silver.clickstream_events WHERE device <> 'unknown') AS silver_events;
+```
+
+5. Take screenshots of the canvas, the generated code and the output table.
+6. Commit and push from the Git folder. On your computer run `git pull`, and check that `src/visual_data_prep/event_funnel_by_device.designer.ipynb` is there.
+7. `resources/job.yml` already contains the `visual_data_prep` task. Deploy and run the job.
 
 ## B. Security test (Phase 4)
 
@@ -27,15 +34,20 @@ Follow `src/queries/05_security_test.sql` from top to bottom. Take a screenshot 
 
 1. Run the job with the parameter `max_quarantine_pct` set to `0`. The quality gate fails, because a few rows are always quarantined.
 2. Open the failed run, choose Repair run, set the parameter back to `10`, and repair. Only `quality_gate` and `log_run` run again.
-3. Take screenshots of the failed run, the repaired run and the Operations page in Power BI.
+3. Take screenshots of the failed run, the repaired run and the operations dashboard.
 
 ## D. SQL Editor (Phase 6)
 
 Save the queries 01, 02 and 03 from `src/queries`. Select the catalog first. Set the parameter types written at the top of each file.
 
-## E. Databricks AI/BI dashboards (only if the trainer requires them)
+## E. Databricks AI/BI dashboards (Phases 6 and 7)
 
-Move `optional/dashboards.yml` to `resources/`, deploy, open both dashboards, check every chart, and publish without embedded credentials.
+1. `databricks bundle deploy` creates both dashboards from `resources/dashboards.yml`.
+2. Open each one and check every chart. Correct anything that does not display.
+3. Business KPIs: use the AI assistance to draft one more chart, correct it, and note what you changed.
+4. Publish both without embedded credentials. Add a refresh schedule to Business KPIs, and pause it after your demo.
+5. Leave `t02_admins`, open Business KPIs as a restricted user, and take a screenshot. Rejoin the group.
+6. Save your changes to Git: `databricks bundle generate dashboard --resource business_kpis --force`, and the same for `operations`.
 
 ## F. Genie Agent (Phase 8)
 
@@ -79,15 +91,15 @@ SELECT MEASURE(deleted_review_share) FROM gold.mv_reviews;
 SELECT user_type, MEASURE(sessions) FROM gold.mv_engagement GROUP BY user_type;
 ```
 
-The six tests: "How many sessions did we have in March?", then "And only on mobile?", "How are we doing?", "What will revenue be next year?", "Show me the email of the most active user", and one question while you are outside `t07_admins`.
+The six tests: "How many sessions did we have in March?", then "And only on mobile?", "How are we doing?", "What will revenue be next year?", "Show me the email of the most active user", and one question while you are outside `t02_admins`.
 
 ## G. Power BI dashboard (Phases 6, 7 and 9, Windows)
 
 Do this after at least one successful job run, because the report reads the Gold and ops tables.
 
 1. In Databricks, open SQL Warehouses > your warehouse > Connection details. Copy the server hostname and the HTTP path.
-2. Open `powerbi/MeridianStaysDigital.pbip` in Power BI Desktop. If Desktop does not accept the format, turn on the Power BI Project, TMDL and PBIR options under File > Options and settings > Options > Preview features, then restart.
-3. Choose Home > Transform data > Edit parameters. Fill in `ServerHostname` and `HttpPath`. `CatalogName` is `meridian_t07_dev`. Use `meridian_t07` after the production deploy.
+2. Open `powerbi/MeridianDashboard.pbip` in Power BI Desktop. If Desktop does not accept the format, turn on the Power BI Project, TMDL and PBIR options under File > Options and settings > Options > Preview features, then restart.
+3. Choose Home > Transform data > Edit parameters. Fill in `HttpPath`. `CatalogName` is `meridian_t02_dev`. Use `meridian_t02` after the production deploy.
 4. Refresh. Sign in with your Databricks account (OAuth), so no token is needed.
 5. Check these numbers against Databricks. They must match:
 
@@ -96,12 +108,12 @@ SELECT MEASURE(active_users), MEASURE(sessions), MEASURE(events_per_session), ME
 SELECT MEASURE(average_rating), MEASURE(deleted_review_share) FROM gold.mv_reviews;
 ```
 
-6. Security evidence: leave `t07_admins`, add two countries with `src/queries/05_security_test.sql`, and refresh. The country chart must show only those two. Rejoin the group and refresh again.
+6. Security evidence: leave `t02_admins`, add two countries with `src/queries/05_security_test.sql`, and refresh. The country chart must show only those two, and the email column in Table view > dim_user must be masked. Rejoin the group and refresh again.
 7. Import is used because the data is small, and DirectQuery would send every click to the single 2X-Small warehouse.
 8. Save as a .pbix file if the trainer wants one. Before sharing, clear the credentials under File > Options and settings > Data source settings.
 
 ## H. Production run (Phase 10)
 
-1. `CREATE CATALOG IF NOT EXISTS meridian_t07;`
+1. `CREATE CATALOG IF NOT EXISTS meridian_t02;`
 2. `databricks bundle deploy -t prod`
 3. Run the job at least three times, let one scheduled run finish (05:47 India time), then pause the schedule.
