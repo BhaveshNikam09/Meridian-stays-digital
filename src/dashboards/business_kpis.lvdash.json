@@ -353,7 +353,7 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Country (parameter, all charts)"
+                "title": "Country"
               },
               "version": 2,
               "widgetType": "filter-single-select"
@@ -396,7 +396,7 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Device (filter, detail table)"
+                "title": "Device"
               },
               "version": 2,
               "widgetType": "filter-multi-select"
