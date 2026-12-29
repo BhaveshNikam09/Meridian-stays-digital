@@ -45,17 +45,25 @@ resources:
             - task_key: run_pipeline
           notebook_task:
             notebook_path: ../src/governance/classify_columns.py
-        # The visual_data_prep task is in later/job.yml. Copy that file over this one after
-        # src/visual_data_prep/event_funnel_by_device.designer.ipynb exists.
+        - task_key: visual_data_prep
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ../src/visual_data_prep/event_funnel_by_device.designer.ipynb
+            base_parameters:
+              catalog: "{{job.parameters.catalog}}"   # dev or prod, set by the bundle target
         - task_key: quality_gate
+          disable_auto_optimization: true   # a failed check is a result, so do not retry it automatically
           depends_on:
             - task_key: metric_views
             - task_key: classify_columns
+            - task_key: visual_data_prep
           notebook_task:
             notebook_path: ../src/quality/quality_gate.py
             base_parameters:
               run_id: "{{job.run_id}}"
         - task_key: log_run
+          disable_auto_optimization: true   # a failed check is a result, so do not retry it automatically
           depends_on:
             - task_key: quality_gate
           run_if: ALL_DONE
