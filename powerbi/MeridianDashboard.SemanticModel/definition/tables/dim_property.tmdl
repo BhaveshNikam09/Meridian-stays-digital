@@ -1,0 +1,33 @@
+table dim_property
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: property_id
+
+	column property_title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: property_title
+
+	column property_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: property_type
+
+	column base_price
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: base_price
+
+	partition dim_property = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("gold", "dim_property", {"property_id", "property_title", "property_type", "base_price"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"property_id", Int64.Type}, {"property_title", type text}, {"property_type", type text}, {"base_price", type number}})
+				in
+				    Typed

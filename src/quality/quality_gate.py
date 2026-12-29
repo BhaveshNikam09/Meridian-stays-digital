@@ -5,8 +5,8 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "meridian_t02_dev")
-dbutils.widgets.text("trainee", "02")
+dbutils.widgets.text("catalog", "meridian_t14_dev")
+dbutils.widgets.text("trainee", "14")
 dbutils.widgets.text("max_quarantine_pct", "10")
 dbutils.widgets.text("run_id", "manual")
 C = dbutils.widgets.get("catalog")

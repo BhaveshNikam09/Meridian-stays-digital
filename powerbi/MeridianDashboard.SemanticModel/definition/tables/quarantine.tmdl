@@ -1,0 +1,26 @@
+table quarantine
+
+	column entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: entity
+
+	column business_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: business_key
+
+	column _batch_no
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: _batch_no
+
+	partition quarantine = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("ops", "quarantine", {"entity", "business_key", "_batch_no"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"entity", type text}, {"business_key", type text}, {"_batch_no", Int64.Type}})
+				in
+				    Typed

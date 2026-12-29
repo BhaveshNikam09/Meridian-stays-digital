@@ -7,7 +7,7 @@
 
 # COMMAND ----------
 
-dbutils.widgets.text("catalog", "meridian_t02_dev")
+dbutils.widgets.text("catalog", "meridian_t14_dev")
 dbutils.widgets.text("job_id", "")
 dbutils.widgets.text("run_id", "")
 C = dbutils.widgets.get("catalog")

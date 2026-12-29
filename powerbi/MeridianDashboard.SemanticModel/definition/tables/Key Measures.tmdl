@@ -1,0 +1,88 @@
+table 'Key Measures'
+
+	/// Distinct users with at least one session
+	measure 'Active Users' = DISTINCTCOUNT ( fct_sessions[user_id] )
+		formatString: #,0
+
+	/// A gap of more than 30 minutes starts a new session
+	measure 'Sessions' = COUNTROWS ( fct_sessions )
+		formatString: #,0
+
+	/// Total events divided by total sessions
+	measure 'Events per Session' = DIVIDE ( SUM ( fct_sessions[event_count] ), [Sessions] )
+		formatString: 0.00
+
+	/// Sessions with a search
+	measure 'Search Sessions' = CALCULATE ( [Sessions], fct_sessions[has_search] = TRUE () )
+		formatString: #,0
+
+	/// Share of search sessions in which a property view followed
+	measure 'Search to View Rate' = DIVIDE ( CALCULATE ( [Sessions], fct_sessions[has_view_after_search] = TRUE () ), [Search Sessions] )
+		formatString: 0.0%
+
+	/// Share of search sessions with a view and then a booking within 24 hours
+	measure 'Search to Booking Rate' = DIVIDE ( CALCULATE ( [Sessions], fct_sessions[has_full_funnel] = TRUE () ), [Search Sessions] )
+		formatString: 0.0%
+
+	/// Bookings credited to a session. Each counts once
+	measure 'Attributed Bookings' = SUM ( fct_sessions[attributed_booking_count] )
+		formatString: #,0
+
+	/// All reviews, deleted ones included
+	measure 'Reviews' = COUNTROWS ( fct_reviews )
+		formatString: #,0
+
+	/// Average of reviews that are not deleted
+	measure 'Average Rating' = CALCULATE ( AVERAGE ( fct_reviews[rating] ), fct_reviews[is_deleted] = FALSE () )
+		formatString: 0.00
+
+	/// Deleted reviews divided by all reviews
+	measure 'Deleted Review Share' = DIVIDE ( CALCULATE ( [Reviews], fct_reviews[is_deleted] = TRUE () ), [Reviews] )
+		formatString: 0.0%
+
+	/// Result of the latest job run. Only the last attempt of each task counts
+	measure 'Last Run Result' =
+			VAR LastRun = MAXX ( TOPN ( 1, ALL ( job_task_runs ), job_task_runs[run_started_at], DESC ), job_task_runs[job_run_id] )
+			VAR Runs = FILTER ( ALL ( job_task_runs ), job_task_runs[job_run_id] = LastRun )
+			VAR Tasks = ADDCOLUMNS ( SUMMARIZE ( Runs, job_task_runs[task_key] ), "@Result",
+			    VAR ThisTask = job_task_runs[task_key]
+			    RETURN MAXX ( TOPN ( 1, FILTER ( Runs, job_task_runs[task_key] = ThisTask ), job_task_runs[attempt], DESC, job_task_runs[task_run_id], DESC ), job_task_runs[result_state] ) )
+			RETURN IF ( ISBLANK ( LastRun ), "No runs yet", IF ( ISEMPTY ( FILTER ( Tasks, [@Result] <> "SUCCESS" ) ), "SUCCESS", "FAILED" ) )
+
+	/// Quality checks that failed in the latest gate
+	measure 'Failed Checks in Latest Gate' =
+			VAR LastGate = MAXX ( ALL ( dq_results ), dq_results[checked_at] )
+			RETURN COUNTROWS ( FILTER ( ALL ( dq_results ), dq_results[checked_at] = LastGate && NOT dq_results[passed] ) ) + 0
+		formatString: 0
+
+	/// Total task time of the latest run, repairs included
+	measure 'Task Minutes in Last Run' =
+			VAR LastRun = MAXX ( TOPN ( 1, ALL ( job_task_runs ), job_task_runs[run_started_at], DESC ), job_task_runs[job_run_id] )
+			RETURN DIVIDE ( SUMX ( FILTER ( ALL ( job_task_runs ), job_task_runs[job_run_id] = LastRun ), job_task_runs[duration_seconds] ), 60 )
+		formatString: 0.0
+
+	/// Average duration of successful task runs
+	measure 'Average Task Seconds' = CALCULATE ( AVERAGE ( job_task_runs[duration_seconds] ), job_task_runs[result_state] = "SUCCESS" )
+		formatString: #,0
+
+	/// Rows written to the landing volume
+	measure 'Rows Landed' = SUM ( landing_log[rows_landed] )
+		formatString: #,0
+
+	/// Rows that did not reach Silver
+	measure 'Quarantined Rows' = COUNTROWS ( quarantine )
+		formatString: #,0
+
+	/// Blank when nothing failed, so tables show failures only
+	measure 'Failed Check Count' = COUNTROWS ( FILTER ( dq_results, NOT dq_results[passed] ) )
+		formatString: 0
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition 'Key Measures' = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})

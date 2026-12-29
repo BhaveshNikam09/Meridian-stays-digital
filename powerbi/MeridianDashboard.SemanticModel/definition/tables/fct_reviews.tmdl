@@ -1,0 +1,52 @@
+table fct_reviews
+
+	column review_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: review_id
+
+	column user_version_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: user_version_key
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: property_id
+
+	column review_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: review_date
+
+	column rating
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: rating
+
+	column review_comment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: review_comment
+
+	column is_deleted
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_deleted
+
+	partition fct_reviews = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("gold", "fct_reviews", {"review_id", "user_version_key", "property_id", "review_date", "rating", "review_comment", "is_deleted"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"review_id", Int64.Type}, {"user_version_key", type text}, {"property_id", Int64.Type}, {"review_date", type date}, {"rating", type number}, {"review_comment", type text}, {"is_deleted", type logical}})
+				in
+				    Typed

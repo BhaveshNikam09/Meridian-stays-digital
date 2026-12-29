@@ -1,0 +1,47 @@
+table dq_results
+
+	column run_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column checked_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: checked_at
+
+	column check_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: check_name
+
+	column observed_value
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: observed_value
+
+	column rule
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rule
+
+	column passed
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: passed
+
+	column detail
+		dataType: string
+		summarizeBy: none
+		sourceColumn: detail
+
+	partition dq_results = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("ops", "dq_results", {"run_id", "checked_at", "check_name", "observed_value", "rule", "passed", "detail"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"run_id", type text}, {"checked_at", type datetime}, {"check_name", type text}, {"observed_value", type number}, {"rule", type text}, {"passed", type logical}, {"detail", type text}})
+				in
+				    Typed

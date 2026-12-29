@@ -1,7 +1,7 @@
 # Project Meridian, Package 14: Meridian Stays Digital
-# If your trainee number is not 07, change it in two places here: bundle.name and variables.trainee.
+# If your trainee number is not 14, change it in two places here: bundle.name and variables.trainee.
 bundle:
-  name: meridian_t02
+  name: meridian_t14
 
 include:
   - resources/*.yml
@@ -19,7 +19,7 @@ variables:
       warehouse: "Serverless Starter Warehouse"
 
 targets:
-  # Everyday work. Schedules deploy paused. Uses catalog meridian_t07_dev.
+  # Everyday work. Schedules deploy paused. Uses catalog meridian_t14_dev.
   # "mode: development" is not used because it would rename the schemas to dev_<user>_bronze and so on.
   dev:
     default: true
@@ -29,7 +29,7 @@ targets:
     variables:
       suffix: "_dev"
 
-  # Phase 10. The schedule is active. Uses catalog meridian_t07.
+  # Phase 10. The schedule is active. Uses catalog meridian_t14.
   prod:
     mode: production
     workspace:

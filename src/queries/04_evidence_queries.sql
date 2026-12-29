@@ -1,4 +1,4 @@
--- Evidence for the review. Run USE CATALOG meridian_t02_dev; first (or meridian_t02 for prod).
+-- Evidence for the review. Run USE CATALOG meridian_t14_dev; first (or meridian_t14 for prod).
 
 -- Phase 1: each update read only the new files
 SELECT _batch_no, count(*) AS row_count, count(DISTINCT _source_file) AS files, min(_ingested_at) AS ingested_at

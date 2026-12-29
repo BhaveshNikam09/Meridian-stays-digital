@@ -1,0 +1,96 @@
+table fct_sessions
+
+	column session_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: session_key
+
+	column user_version_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: user_version_key
+
+	column property_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: property_id
+
+	column session_start_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: session_start_at
+
+	column session_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: session_date
+
+	column device
+		dataType: string
+		summarizeBy: none
+		sourceColumn: device
+
+	column referrer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: referrer
+
+	column event_count
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: event_count
+
+	column has_search
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_search
+
+	column has_view_after_search
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_view_after_search
+
+	column has_booking
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_booking
+
+	column has_full_funnel
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_full_funnel
+
+	column attributed_booking_count
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: attributed_booking_count
+
+	column attributed_booking_amount
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: attributed_booking_amount
+
+	column user_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: user_id
+
+	partition fct_sessions = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("gold", "fct_sessions", {"session_key", "user_version_key", "property_id", "session_start_at", "session_date", "device", "referrer", "event_count", "has_search", "has_view_after_search", "has_booking", "has_full_funnel", "attributed_booking_count", "attributed_booking_amount", "user_id"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"session_key", type text}, {"user_version_key", type text}, {"property_id", Int64.Type}, {"session_start_at", type datetime}, {"session_date", type date}, {"device", type text}, {"referrer", type text}, {"event_count", Int64.Type}, {"has_search", type logical}, {"has_view_after_search", type logical}, {"has_booking", type logical}, {"has_full_funnel", type logical}, {"attributed_booking_count", Int64.Type}, {"attributed_booking_amount", type number}, {"user_id", Int64.Type}})
+				in
+				    Typed

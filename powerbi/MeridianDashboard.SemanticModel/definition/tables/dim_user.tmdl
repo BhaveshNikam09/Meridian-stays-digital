@@ -1,0 +1,49 @@
+table dim_user
+
+	column user_version_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: user_version_key
+
+	column user_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: user_id
+
+	column email
+		dataType: string
+		summarizeBy: none
+		sourceColumn: email
+
+	column user_country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: user_country
+
+	column user_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: user_type
+
+	column version_no
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: version_no
+
+	column is_current
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_current
+
+	partition dim_user = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("gold", "dim_user", {"user_version_key", "user_id", "email", "user_country", "user_type", "version_no", "is_current"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"user_version_key", type text}, {"user_id", Int64.Type}, {"email", type text}, {"user_country", type text}, {"user_type", type text}, {"version_no", Int64.Type}, {"is_current", type logical}})
+				in
+				    Typed

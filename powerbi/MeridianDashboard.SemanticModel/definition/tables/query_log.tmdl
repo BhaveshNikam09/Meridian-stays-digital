@@ -1,0 +1,43 @@
+table query_log
+
+	column query_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: query_id
+
+	column query_text
+		dataType: string
+		summarizeBy: none
+		sourceColumn: query_text
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column started_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: started_at
+
+	column duration_seconds
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: duration_seconds
+
+	column rows_produced
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rows_produced
+
+	partition query_log = m
+		mode: import
+		source =
+				let
+				    Data = try LoadTable("ops", "query_log", {"query_id", "query_text", "status", "started_at", "duration_seconds", "rows_produced"}) otherwise #table({"query_id", "query_text", "status", "started_at", "duration_seconds", "rows_produced"}, {}),
+				    Typed = Table.TransformColumnTypes(Data, {{"query_id", type text}, {"query_text", type text}, {"status", type text}, {"started_at", type datetime}, {"duration_seconds", type number}, {"rows_produced", Int64.Type}})
+				in
+				    Typed

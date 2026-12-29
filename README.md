@@ -6,9 +6,9 @@ One bundle deploys the project. One job runs governance setup, landing, the Bron
 
 ## Run it
 
-1. In the SQL Editor: `CREATE CATALOG IF NOT EXISTS meridian_t02_dev;`
-2. In Settings > Identity and access > Groups, create `t02_admins`, `t02_pii_readers` and `t02_consumers`. Add yourself to `t02_admins` only.
-3. Check that this returns `true`: `SELECT is_account_group_member('t02_admins');`
+1. In the SQL Editor: `CREATE CATALOG IF NOT EXISTS meridian_t14_dev;`
+2. In Settings > Identity and access > Groups, create `t14_admins`, `t14_pii_readers` and `t14_consumers`. Add yourself to `t14_admins` only.
+3. Check that this returns `true`: `SELECT is_account_group_member('t14_admins');`
 4. Deploy and run:
 
 ```
@@ -20,7 +20,7 @@ databricks bundle run meridian_job
 
 Each run lands the next batch, 1 to 6. Run it three times for the Phase 1 evidence.
 
-If your trainee number is not 02, change `bundle.name` and `variables.trainee` in `databricks.yml`.
+If your trainee number is not 14, change `bundle.name` and `variables.trainee` in `databricks.yml`.
 If your warehouse is not called "Serverless Starter Warehouse", change the `warehouse_id` lookup there too.
 
 The steps that need the user interface are in `docs/manual_steps.md`.
@@ -108,10 +108,10 @@ There are two metric views because the two facts have different grains. One view
 
 | Who | Rows | Email and review comment | Layers |
 |---|---|---|---|
-| `t02_admins` | All | Masked | All (workspace admin) |
-| `t02_admins` and `t02_pii_readers` | All | Clear | All (workspace admin) |
+| `t14_admins` | All | Masked | All (workspace admin) |
+| `t14_admins` and `t14_pii_readers` | All | Clear | All (workspace admin) |
 | Any other user | Only the countries listed for them in `gov.country_entitlements` | Masked | Depends on grants |
-| `t02_consumers` | As above, by entitlement | Masked | Gold only |
+| `t14_consumers` | As above, by entitlement | Masked | Gold only |
 
 Email shows only the first letter and the domain. Review comments are fully redacted.
 
@@ -123,8 +123,8 @@ Bronze and Silver columns are tagged but not masked. Masks there could write mas
 ## Design decisions
 
 - One pipeline for all layers, because Free Edition allows one active pipeline per type.
-- Two targets with separate catalogs. `dev` is `meridian_t02_dev` with paused schedules, and `prod` is `meridian_t02` with an active schedule. Two targets in one catalog would compete for the same tables.
-- The bundle owns the schemas and the volume. Only the catalog is created by hand. If the Section 5 script already created the schemas, bind each one before you deploy, for example `databricks bundle deployment bind gold meridian_t02.gold -t prod`.
+- Two targets with separate catalogs. `dev` is `meridian_t14_dev` with paused schedules, and `prod` is `meridian_t14` with an active schedule. Two targets in one catalog would compete for the same tables.
+- The bundle owns the schemas and the volume. Only the catalog is created by hand. If the Section 5 script already created the schemas, bind each one before you deploy, for example `databricks bundle deployment bind gold meridian_t14.gold -t prod`.
 - Silver and Gold are materialized views. With this data volume a recompute is cheap, and sessions need all events of a user. Bronze and the user changes are streaming tables, so they read only new files.
 - The first batch holds one month of clicks plus the older history of reviews and bookings.
 
@@ -135,7 +135,7 @@ Bronze and Silver columns are tagged but not masked. Masks there could write mas
 3. System tables were readable on 28 December 2026 but returned no rows. The operations dashboard reads the Jobs API, the Query History API, the pipeline event log and the gate results from the `ops` schema. `src/queries/04_evidence_queries.sql` ends with a query that checks the system tables again.
 4. The Power BI report has a second page with operations data, in addition to the page that the brief asks for.
 5. The documentation lists `SCHEMA_NAME` in `information_schema.column_masks`, but this workspace has `table_schema`. The code uses `table_schema`.
-6. A third group, `t02_consumers`, was added to show the Gold-only grant.
+6. A third group, `t14_consumers`, was added to show the Gold-only grant.
 
 ## Documentation used
 

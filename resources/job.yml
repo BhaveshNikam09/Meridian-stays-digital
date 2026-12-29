@@ -45,13 +45,8 @@ resources:
             - task_key: run_pipeline
           notebook_task:
             notebook_path: ../src/governance/classify_columns.py
-        # Uncomment after you build the visual data prep (docs/manual_steps.md, step A),
-        # and add "- task_key: visual_data_prep" to quality_gate.depends_on below.
-        # - task_key: visual_data_prep
-        #   depends_on:
-        #     - task_key: run_pipeline
-        #   notebook_task:
-        #     notebook_path: ../src/visual_data_prep/event_funnel_by_device.designer.ipynb
+        # The visual_data_prep task is in later/job.yml. Copy that file over this one after
+        # src/visual_data_prep/event_funnel_by_device.designer.ipynb exists.
         - task_key: quality_gate
           depends_on:
             - task_key: metric_views

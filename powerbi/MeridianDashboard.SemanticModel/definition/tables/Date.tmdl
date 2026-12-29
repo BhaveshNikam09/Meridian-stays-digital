@@ -1,0 +1,26 @@
+table 'Date'
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month
+
+	partition 'Date' = m
+		mode: import
+		source =
+				let
+				    Days = List.Dates(#date(2022, 1, 1), 1461, #duration(1, 0, 0, 0)),
+				    AsTable = Table.FromList(Days, Splitter.SplitByNothing(), {"Date"}),
+				    WithMonth = Table.AddColumn(AsTable, "Month", each Date.StartOfMonth([Date])),
+				    Typed = Table.TransformColumnTypes(WithMonth, {{"Date", type date}, {"Month", type date}})
+				in
+				    Typed

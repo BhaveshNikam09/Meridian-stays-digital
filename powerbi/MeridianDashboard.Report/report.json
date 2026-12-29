@@ -1,0 +1,274 @@
+{
+  "config": "{\"version\":\"5.59\",\"themeCollection\":{},\"activeSectionIndex\":0,\"defaultDrillFilterOtherVisuals\":true}",
+  "layoutOptimization": 0,
+  "resourcePackages": [],
+  "sections": [
+    {
+      "config": "{}",
+      "displayName": "Business KPIs",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "ReportSection1",
+      "ordinal": 0,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"9e88fd8c0563ab328a40\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":8,\"z\":1000,\"width\":620,\"height\":60,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Meridian Stays Digital: from first click to booking\",\"textStyle\":{\"fontSize\":\"16pt\",\"fontWeight\":\"bold\"}}]},{\"textRuns\":[{\"value\":\"Event times are simulated, so conversion shows that the logic works, not how real customers behave.\",\"textStyle\":{\"fontSize\":\"9pt\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 60,
+          "width": 620,
+          "x": 16,
+          "y": 8,
+          "z": 1000
+        },
+        {
+          "config": "{\"name\":\"d6d93c0041caadc686cd\",\"layouts\":[{\"id\":0,\"position\":{\"x\":648,\"y\":8,\"z\":2000,\"width\":300,\"height\":60,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Date.Date\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Date\"},\"Name\":\"Date.Date\",\"NativeReferenceName\":\"Date\"}]},\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Between'\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Date'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 60,
+          "width": 300,
+          "x": 648,
+          "y": 8,
+          "z": 2000
+        },
+        {
+          "config": "{\"name\":\"4b52dcbeb4184adcd98c\",\"layouts\":[{\"id\":0,\"position\":{\"x\":956,\"y\":8,\"z\":3000,\"width\":150,\"height\":60,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_user.user_country\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_user\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"user_country\"},\"Name\":\"dim_user.user_country\",\"NativeReferenceName\":\"user_country\"}]},\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Country'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 60,
+          "width": 150,
+          "x": 956,
+          "y": 8,
+          "z": 3000
+        },
+        {
+          "config": "{\"name\":\"4ec5de1e3e409bca7c51\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1114,\"y\":8,\"z\":4000,\"width\":150,\"height\":60,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_user.user_type\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_user\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"user_type\"},\"Name\":\"dim_user.user_type\",\"NativeReferenceName\":\"user_type\"}]},\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'User type'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 60,
+          "width": 150,
+          "x": 1114,
+          "y": 8,
+          "z": 4000
+        },
+        {
+          "config": "{\"name\":\"e783230fb955a557cede\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":76,\"z\":5000,\"width\":198,\"height\":88,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Active Users\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Active Users\"},\"Name\":\"Key Measures.Active Users\",\"NativeReferenceName\":\"Active Users\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Active Users'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 198,
+          "x": 16,
+          "y": 76,
+          "z": 5000
+        },
+        {
+          "config": "{\"name\":\"60220911c016c39f8214\",\"layouts\":[{\"id\":0,\"position\":{\"x\":226,\"y\":76,\"z\":6000,\"width\":198,\"height\":88,\"tabOrder\":6000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Sessions\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Sessions\"},\"Name\":\"Key Measures.Sessions\",\"NativeReferenceName\":\"Sessions\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Sessions'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 198,
+          "x": 226,
+          "y": 76,
+          "z": 6000
+        },
+        {
+          "config": "{\"name\":\"77966d27918bb6e3ced8\",\"layouts\":[{\"id\":0,\"position\":{\"x\":436,\"y\":76,\"z\":7000,\"width\":198,\"height\":88,\"tabOrder\":7000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Events per Session\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Events per Session\"},\"Name\":\"Key Measures.Events per Session\",\"NativeReferenceName\":\"Events per Session\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Events per Session'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 198,
+          "x": 436,
+          "y": 76,
+          "z": 7000
+        },
+        {
+          "config": "{\"name\":\"766031b870bc0514a18e\",\"layouts\":[{\"id\":0,\"position\":{\"x\":646,\"y\":76,\"z\":8000,\"width\":198,\"height\":88,\"tabOrder\":8000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Search to Booking Rate\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Search to Booking Rate\"},\"Name\":\"Key Measures.Search to Booking Rate\",\"NativeReferenceName\":\"Search to Booking Rate\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Search to Booking Rate'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 198,
+          "x": 646,
+          "y": 76,
+          "z": 8000
+        },
+        {
+          "config": "{\"name\":\"d36bab1d6ce618f06eb1\",\"layouts\":[{\"id\":0,\"position\":{\"x\":856,\"y\":76,\"z\":9000,\"width\":198,\"height\":88,\"tabOrder\":9000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Average Rating\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Average Rating\"},\"Name\":\"Key Measures.Average Rating\",\"NativeReferenceName\":\"Average Rating\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Average Rating'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 198,
+          "x": 856,
+          "y": 76,
+          "z": 9000
+        },
+        {
+          "config": "{\"name\":\"95fbaf2029e2969c9c9c\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1066,\"y\":76,\"z\":10000,\"width\":198,\"height\":88,\"tabOrder\":10000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Deleted Review Share\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Deleted Review Share\"},\"Name\":\"Key Measures.Deleted Review Share\",\"NativeReferenceName\":\"Deleted Review Share\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Deleted Review Share'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 198,
+          "x": 1066,
+          "y": 76,
+          "z": 10000
+        },
+        {
+          "config": "{\"name\":\"116f8a9217d287d59757\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":172,\"z\":11000,\"width\":410,\"height\":260,\"tabOrder\":11000}}],\"singleVisual\":{\"visualType\":\"lineChart\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Category\":[{\"queryRef\":\"Date.Month\",\"active\":true}],\"Y\":[{\"queryRef\":\"Key Measures.Sessions\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Date\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Month\"},\"Name\":\"Date.Month\",\"NativeReferenceName\":\"Month\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Sessions\"},\"Name\":\"Key Measures.Sessions\",\"NativeReferenceName\":\"Sessions\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Sessions per month'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 260,
+          "width": 410,
+          "x": 16,
+          "y": 172,
+          "z": 11000
+        },
+        {
+          "config": "{\"name\":\"1f238fc24f330c9aedd0\",\"layouts\":[{\"id\":0,\"position\":{\"x\":434,\"y\":172,\"z\":12000,\"width\":410,\"height\":260,\"tabOrder\":12000}}],\"singleVisual\":{\"visualType\":\"lineChart\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Category\":[{\"queryRef\":\"Date.Month\",\"active\":true}],\"Y\":[{\"queryRef\":\"Key Measures.Search to Booking Rate\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Date\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Month\"},\"Name\":\"Date.Month\",\"NativeReferenceName\":\"Month\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Search to Booking Rate\"},\"Name\":\"Key Measures.Search to Booking Rate\",\"NativeReferenceName\":\"Search to Booking Rate\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Search to booking rate per month'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 260,
+          "width": 410,
+          "x": 434,
+          "y": 172,
+          "z": 12000
+        },
+        {
+          "config": "{\"name\":\"0d1bfb8e3f9ccf761a20\",\"layouts\":[{\"id\":0,\"position\":{\"x\":852,\"y\":172,\"z\":13000,\"width\":412,\"height\":260,\"tabOrder\":13000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Category\":[{\"queryRef\":\"fct_sessions.device\",\"active\":true}],\"Y\":[{\"queryRef\":\"Key Measures.Search to View Rate\"},{\"queryRef\":\"Key Measures.Search to Booking Rate\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"fct_sessions\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"device\"},\"Name\":\"fct_sessions.device\",\"NativeReferenceName\":\"device\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Search to View Rate\"},\"Name\":\"Key Measures.Search to View Rate\",\"NativeReferenceName\":\"Search to View Rate\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Search to Booking Rate\"},\"Name\":\"Key Measures.Search to Booking Rate\",\"NativeReferenceName\":\"Search to Booking Rate\"}]},\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Funnel rates by device'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 260,
+          "width": 412,
+          "x": 852,
+          "y": 172,
+          "z": 13000
+        },
+        {
+          "config": "{\"name\":\"ef831bb4785ae4a3d2c6\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":440,\"z\":14000,\"width\":410,\"height\":272,\"tabOrder\":14000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Category\":[{\"queryRef\":\"dim_user.user_country\",\"active\":true}],\"Y\":[{\"queryRef\":\"Key Measures.Sessions\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_user\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"user_country\"},\"Name\":\"dim_user.user_country\",\"NativeReferenceName\":\"user_country\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Sessions\"},\"Name\":\"Key Measures.Sessions\",\"NativeReferenceName\":\"Sessions\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Sessions\"}}}]},\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Sessions by country'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 272,
+          "width": 410,
+          "x": 16,
+          "y": 440,
+          "z": 14000
+        },
+        {
+          "config": "{\"name\":\"84a62fcc8500da077fc6\",\"layouts\":[{\"id\":0,\"position\":{\"x\":434,\"y\":440,\"z\":15000,\"width\":830,\"height\":272,\"tabOrder\":15000}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_user.user_country\"},{\"queryRef\":\"dim_user.user_type\"},{\"queryRef\":\"Key Measures.Active Users\"},{\"queryRef\":\"Key Measures.Sessions\"},{\"queryRef\":\"Key Measures.Events per Session\"},{\"queryRef\":\"Key Measures.Search to Booking Rate\"},{\"queryRef\":\"Key Measures.Attributed Bookings\"},{\"queryRef\":\"Key Measures.Average Rating\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_user\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"user_country\"},\"Name\":\"dim_user.user_country\",\"NativeReferenceName\":\"user_country\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"user_type\"},\"Name\":\"dim_user.user_type\",\"NativeReferenceName\":\"user_type\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Active Users\"},\"Name\":\"Key Measures.Active Users\",\"NativeReferenceName\":\"Active Users\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Sessions\"},\"Name\":\"Key Measures.Sessions\",\"NativeReferenceName\":\"Sessions\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Events per Session\"},\"Name\":\"Key Measures.Events per Session\",\"NativeReferenceName\":\"Events per Session\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Search to Booking Rate\"},\"Name\":\"Key Measures.Search to Booking Rate\",\"NativeReferenceName\":\"Search to Booking Rate\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Attributed Bookings\"},\"Name\":\"Key Measures.Attributed Bookings\",\"NativeReferenceName\":\"Attributed Bookings\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Average Rating\"},\"Name\":\"Key Measures.Average Rating\",\"NativeReferenceName\":\"Average Rating\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Sessions\"}}}]},\"columnProperties\":{\"dim_user.user_country\":{\"displayName\":\"Country\"},\"dim_user.user_type\":{\"displayName\":\"User type\"}},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Detail by country and user type'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 272,
+          "width": 830,
+          "x": 434,
+          "y": 440,
+          "z": 15000
+        }
+      ],
+      "width": 1280.0
+    },
+    {
+      "config": "{}",
+      "displayName": "Operations",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "ReportSection2",
+      "ordinal": 1,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"3c30a35db0174810168b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":8,\"z\":1000,\"width\":1248,\"height\":52,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Operations: is the platform healthy?\",\"textStyle\":{\"fontSize\":\"16pt\",\"fontWeight\":\"bold\"}}]},{\"textRuns\":[{\"value\":\"Sources: Jobs API, Query History API, quality gate and landing log, stored in the ops schema.\",\"textStyle\":{\"fontSize\":\"9pt\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 52,
+          "width": 1248,
+          "x": 16,
+          "y": 8,
+          "z": 1000
+        },
+        {
+          "config": "{\"name\":\"97bfb45fc70be46553fb\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":68,\"z\":2000,\"width\":240,\"height\":88,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Last Run Result\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Last Run Result\"},\"Name\":\"Key Measures.Last Run Result\",\"NativeReferenceName\":\"Last Run Result\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Last Run Result'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 240,
+          "x": 16,
+          "y": 68,
+          "z": 2000
+        },
+        {
+          "config": "{\"name\":\"2a82ea64b52c344974b4\",\"layouts\":[{\"id\":0,\"position\":{\"x\":268,\"y\":68,\"z\":3000,\"width\":240,\"height\":88,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Failed Checks in Latest Gate\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Failed Checks in Latest Gate\"},\"Name\":\"Key Measures.Failed Checks in Latest Gate\",\"NativeReferenceName\":\"Failed Checks in Latest Gate\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Failed Checks in Latest Gate'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 240,
+          "x": 268,
+          "y": 68,
+          "z": 3000
+        },
+        {
+          "config": "{\"name\":\"f95886e925059af74a19\",\"layouts\":[{\"id\":0,\"position\":{\"x\":520,\"y\":68,\"z\":4000,\"width\":240,\"height\":88,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Task Minutes in Last Run\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Task Minutes in Last Run\"},\"Name\":\"Key Measures.Task Minutes in Last Run\",\"NativeReferenceName\":\"Task Minutes in Last Run\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Task Minutes in Last Run'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 240,
+          "x": 520,
+          "y": 68,
+          "z": 4000
+        },
+        {
+          "config": "{\"name\":\"0d49a61c35c9c594b852\",\"layouts\":[{\"id\":0,\"position\":{\"x\":772,\"y\":68,\"z\":5000,\"width\":240,\"height\":88,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Rows Landed\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Rows Landed\"},\"Name\":\"Key Measures.Rows Landed\",\"NativeReferenceName\":\"Rows Landed\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Rows Landed'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 240,
+          "x": 772,
+          "y": 68,
+          "z": 5000
+        },
+        {
+          "config": "{\"name\":\"853869bd552c9ee286c4\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1024,\"y\":68,\"z\":6000,\"width\":240,\"height\":88,\"tabOrder\":6000}}],\"singleVisual\":{\"visualType\":\"card\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"Key Measures.Quarantined Rows\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Quarantined Rows\"},\"Name\":\"Key Measures.Quarantined Rows\",\"NativeReferenceName\":\"Quarantined Rows\"}]},\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"22D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Quarantined Rows'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 88,
+          "width": 240,
+          "x": 1024,
+          "y": 68,
+          "z": 6000
+        },
+        {
+          "config": "{\"name\":\"f169d4fe66f77062d198\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":164,\"z\":7000,\"width\":410,\"height\":264,\"tabOrder\":7000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Category\":[{\"queryRef\":\"job_task_runs.task_key\",\"active\":true}],\"Y\":[{\"queryRef\":\"Key Measures.Average Task Seconds\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"job_task_runs\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"task_key\"},\"Name\":\"job_task_runs.task_key\",\"NativeReferenceName\":\"task_key\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Average Task Seconds\"},\"Name\":\"Key Measures.Average Task Seconds\",\"NativeReferenceName\":\"Average Task Seconds\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Average Task Seconds\"}}}]},\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Slowest tasks (average seconds)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 264,
+          "width": 410,
+          "x": 16,
+          "y": 164,
+          "z": 7000
+        },
+        {
+          "config": "{\"name\":\"7c4d78b52e70eb59324a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":434,\"y\":164,\"z\":8000,\"width\":410,\"height\":264,\"tabOrder\":8000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Category\":[{\"queryRef\":\"quarantine.entity\",\"active\":true}],\"Y\":[{\"queryRef\":\"Key Measures.Quarantined Rows\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"quarantine\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"entity\"},\"Name\":\"quarantine.entity\",\"NativeReferenceName\":\"entity\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Quarantined Rows\"},\"Name\":\"Key Measures.Quarantined Rows\",\"NativeReferenceName\":\"Quarantined Rows\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Quarantined Rows\"}}}]},\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Quarantined rows by entity'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 264,
+          "width": 410,
+          "x": 434,
+          "y": 164,
+          "z": 8000
+        },
+        {
+          "config": "{\"name\":\"0feca9b1d7c02df89044\",\"layouts\":[{\"id\":0,\"position\":{\"x\":852,\"y\":164,\"z\":9000,\"width\":412,\"height\":264,\"tabOrder\":9000}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"landing_log.batch_no\"},{\"queryRef\":\"landing_log.entity\"},{\"queryRef\":\"Key Measures.Rows Landed\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"landing_log\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"batch_no\"},\"Name\":\"landing_log.batch_no\",\"NativeReferenceName\":\"batch_no\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"entity\"},\"Name\":\"landing_log.entity\",\"NativeReferenceName\":\"entity\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Rows Landed\"},\"Name\":\"Key Measures.Rows Landed\",\"NativeReferenceName\":\"Rows Landed\"}]},\"columnProperties\":{\"landing_log.batch_no\":{\"displayName\":\"Batch\"},\"landing_log.entity\":{\"displayName\":\"Entity\"}},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Rows landed per batch'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 264,
+          "width": 412,
+          "x": 852,
+          "y": 164,
+          "z": 9000
+        },
+        {
+          "config": "{\"name\":\"51efddd8c18292e00a61\",\"layouts\":[{\"id\":0,\"position\":{\"x\":16,\"y\":436,\"z\":10000,\"width\":410,\"height\":276,\"tabOrder\":10000}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"job_task_runs.run_started_at\"},{\"queryRef\":\"job_task_runs.task_key\"},{\"queryRef\":\"job_task_runs.attempt\"},{\"queryRef\":\"job_task_runs.result_state\"},{\"queryRef\":\"job_task_runs.duration_seconds\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"job_task_runs\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"run_started_at\"},\"Name\":\"job_task_runs.run_started_at\",\"NativeReferenceName\":\"run_started_at\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"task_key\"},\"Name\":\"job_task_runs.task_key\",\"NativeReferenceName\":\"task_key\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"attempt\"},\"Name\":\"job_task_runs.attempt\",\"NativeReferenceName\":\"attempt\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"result_state\"},\"Name\":\"job_task_runs.result_state\",\"NativeReferenceName\":\"result_state\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"duration_seconds\"},\"Name\":\"job_task_runs.duration_seconds\",\"NativeReferenceName\":\"duration_seconds\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"run_started_at\"}}}]},\"columnProperties\":{\"job_task_runs.run_started_at\":{\"displayName\":\"Run started\"},\"job_task_runs.task_key\":{\"displayName\":\"Task\"},\"job_task_runs.attempt\":{\"displayName\":\"Attempt\"},\"job_task_runs.result_state\":{\"displayName\":\"Result\"},\"job_task_runs.duration_seconds\":{\"displayName\":\"Seconds\"}},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Task attempts, failures and repairs included'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 276,
+          "width": 410,
+          "x": 16,
+          "y": 436,
+          "z": 10000
+        },
+        {
+          "config": "{\"name\":\"2e7ff5f4565758f6b204\",\"layouts\":[{\"id\":0,\"position\":{\"x\":434,\"y\":436,\"z\":11000,\"width\":410,\"height\":276,\"tabOrder\":11000}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dq_results.checked_at\"},{\"queryRef\":\"dq_results.check_name\"},{\"queryRef\":\"dq_results.observed_value\"},{\"queryRef\":\"dq_results.rule\"},{\"queryRef\":\"Key Measures.Failed Check Count\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dq_results\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"Key Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"checked_at\"},\"Name\":\"dq_results.checked_at\",\"NativeReferenceName\":\"checked_at\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"check_name\"},\"Name\":\"dq_results.check_name\",\"NativeReferenceName\":\"check_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"observed_value\"},\"Name\":\"dq_results.observed_value\",\"NativeReferenceName\":\"observed_value\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"rule\"},\"Name\":\"dq_results.rule\",\"NativeReferenceName\":\"rule\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Failed Check Count\"},\"Name\":\"Key Measures.Failed Check Count\",\"NativeReferenceName\":\"Failed Check Count\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"checked_at\"}}}]},\"columnProperties\":{\"dq_results.checked_at\":{\"displayName\":\"Checked at\"},\"dq_results.check_name\":{\"displayName\":\"Check\"},\"dq_results.observed_value\":{\"displayName\":\"Observed\"},\"dq_results.rule\":{\"displayName\":\"Rule\"},\"Key Measures.Failed Check Count\":{\"displayName\":\"Failed\"}},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Failed quality checks'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 276,
+          "width": 410,
+          "x": 434,
+          "y": 436,
+          "z": 11000
+        },
+        {
+          "config": "{\"name\":\"ea9c6a9f0df32d4651d6\",\"layouts\":[{\"id\":0,\"position\":{\"x\":852,\"y\":436,\"z\":12000,\"width\":412,\"height\":276,\"tabOrder\":12000}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"query_log.query_text\"},{\"queryRef\":\"query_log.status\"},{\"queryRef\":\"query_log.duration_seconds\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"query_log\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"query_text\"},\"Name\":\"query_log.query_text\",\"NativeReferenceName\":\"query_text\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"status\"},\"Name\":\"query_log.status\",\"NativeReferenceName\":\"status\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"duration_seconds\"},\"Name\":\"query_log.duration_seconds\",\"NativeReferenceName\":\"duration_seconds\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"duration_seconds\"}}}]},\"columnProperties\":{\"query_log.query_text\":{\"displayName\":\"Query\"},\"query_log.status\":{\"displayName\":\"Status\"},\"query_log.duration_seconds\":{\"displayName\":\"Seconds\"}},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Slowest warehouse queries'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"11D\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 276,
+          "width": 412,
+          "x": 852,
+          "y": 436,
+          "z": 12000
+        }
+      ],
+      "width": 1280.0
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+expression ServerHostname = "dbc-ebfc0af8-4e92.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression HttpPath = "REPLACE-WITH-HTTP-PATH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression CatalogName = "meridian_t14_dev" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression LoadTable =
+		// Says exactly what is missing. If the connector does not list a table, it is read with SQL instead.
+		(schemaName as text, tableName as text, columnNames as list) as table =>
+		let
+		    Source = Databricks.Catalogs(ServerHostname, HttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+		    CatalogRows = Table.SelectRows(Source, each [Name] = CatalogName),
+		    InCatalog = if Table.IsEmpty(CatalogRows)
+		        then error ("Catalog '" & CatalogName & "' not found. Available: " & Text.Combine(Source[Name], ", "))
+		        else CatalogRows{0}[Data],
+		    SchemaRows = Table.SelectRows(InCatalog, each [Name] = schemaName),
+		    InSchema = if Table.IsEmpty(SchemaRows)
+		        then error ("Schema '" & schemaName & "' not found in " & CatalogName & ". Available: " & Text.Combine(InCatalog[Name], ", "))
+		        else SchemaRows{0}[Data],
+		    TableRows = Table.SelectRows(InSchema, each [Name] = tableName),
+		    Sql = "SELECT * FROM `" & CatalogName & "`.`" & schemaName & "`.`" & tableName & "`",
+		    Data = if Table.IsEmpty(TableRows)
+		        then Value.NativeQuery(InCatalog, Sql, null, [EnableFolding = true])
+		        else TableRows{0}[Data]
+		in
+		    Table.SelectColumns(Data, columnNames)

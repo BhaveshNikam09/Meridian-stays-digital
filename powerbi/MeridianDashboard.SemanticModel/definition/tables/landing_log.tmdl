@@ -1,0 +1,39 @@
+table landing_log
+
+	column batch_no
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: batch_no
+
+	column entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: entity
+
+	column rows_landed
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rows_landed
+
+	column bad_rows_injected
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: bad_rows_injected
+
+	column landed_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: landed_at
+
+	partition landing_log = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("ops", "landing_log", {"batch_no", "entity", "rows_landed", "bad_rows_injected", "landed_at"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"batch_no", Int64.Type}, {"entity", type text}, {"rows_landed", Int64.Type}, {"bad_rows_injected", Int64.Type}, {"landed_at", type datetime}})
+				in
+				    Typed

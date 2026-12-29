@@ -1,0 +1,56 @@
+table job_task_runs
+
+	column job_run_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: job_run_id
+
+	column run_started_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: run_started_at
+
+	column task_run_id
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: task_run_id
+
+	column task_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: task_key
+
+	column attempt
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: attempt
+
+	column task_started_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: task_started_at
+
+	column duration_seconds
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: duration_seconds
+
+	column result_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: result_state
+
+	partition job_task_runs = m
+		mode: import
+		source =
+				let
+				    Data = LoadTable("ops", "job_task_runs", {"job_run_id", "run_started_at", "task_run_id", "task_key", "attempt", "task_started_at", "duration_seconds", "result_state"}),
+				    Typed = Table.TransformColumnTypes(Data, {{"job_run_id", Int64.Type}, {"run_started_at", type datetime}, {"task_run_id", Int64.Type}, {"task_key", type text}, {"attempt", Int64.Type}, {"task_started_at", type datetime}, {"duration_seconds", type number}, {"result_state", type text}})
+				in
+				    Typed
