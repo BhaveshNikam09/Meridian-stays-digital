@@ -9,7 +9,7 @@ include:
 variables:
   trainee:
     description: Two-digit trainee number
-    default: "02"
+    default: "14"
   suffix:
     description: Added to catalog, pipeline and job names so dev and prod never collide
     default: ""
